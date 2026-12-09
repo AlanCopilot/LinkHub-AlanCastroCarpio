@@ -1,0 +1,370 @@
+/* Theme Variables: Dark (Midnight-Blue/Obsidian) & Light (Slate-Ice Cyber Contrast) */
+:root,
+html[data-theme="dark"] {
+    --bg-base: #050811;
+    --bg-gradient:
+        radial-gradient(ellipse at 15% 15%, rgba(0, 245, 212, 0.14) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 20%, rgba(155, 93, 229, 0.18) 0%, transparent 48%),
+        radial-gradient(ellipse at 80% 85%, rgba(255, 42, 95, 0.16) 0%, transparent 45%),
+        radial-gradient(ellipse at 20% 85%, rgba(59, 130, 246, 0.16) 0%, transparent 45%),
+        linear-gradient(160deg, #050811 0%, #070D19 50%, #0a0f1f 100%);
+    --grid-line: rgba(0, 245, 212, 0.045);
+    --dot-color: rgba(0, 245, 212, 0.09);
+    --panel-bg: rgba(9, 14, 32, 0.78);
+    --panel-border: rgba(255, 255, 255, 0.09);
+    --panel-shadow: 0 25px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --aside-bg: rgba(255, 255, 255, 0.02);
+    --card-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 16, 34, 0.94) 100%);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --featured-bg: linear-gradient(135deg, rgba(0, 245, 212, 0.14) 0%, rgba(59, 130, 246, 0.14) 35%, rgba(155, 93, 229, 0.18) 70%, rgba(255, 42, 95, 0.16) 100%);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --title-grad: linear-gradient(95deg, #ffffff 0%, #e0f2fe 28%, #00F5D4 52%, #9B5DE5 76%, #FF2A5F 100%);
+    --input-bg: #050811;
+    --surface-chip: rgba(255, 255, 255, 0.04);
+    --surface-chip-hover: rgba(255, 255, 255, 0.12);
+    --rail-bg: rgba(15, 23, 42, 0.78);
+    --avatar-core-bg: linear-gradient(160deg, #060a18 0%, #0b132b 100%);
+    --avatar-core-overlay: linear-gradient(180deg, rgba(0, 245, 212, 0.12) 0%, rgba(155, 93, 229, 0.12) 55%, rgba(255, 42, 95, 0.16) 100%);
+    --avatar-initials: #ffffff;
+    --avatar-handle: #67e8f9;
+    --avatar-badge-bg: #070D19;
+}
+
+html[data-theme="light"] {
+    --bg-base: #e6ecf5;
+    --bg-gradient:
+        radial-gradient(ellipse at 12% 14%, rgba(2, 132, 199, 0.22) 0%, transparent 46%),
+        radial-gradient(ellipse at 88% 16%, rgba(124, 58, 237, 0.22) 0%, transparent 48%),
+        radial-gradient(ellipse at 84% 86%, rgba(225, 29, 72, 0.20) 0%, transparent 46%),
+        radial-gradient(ellipse at 16% 86%, rgba(37, 99, 235, 0.20) 0%, transparent 46%),
+        linear-gradient(160deg, #e6ecf5 0%, #e2e9f4 52%, #dfe7f3 100%);
+    --grid-line: rgba(37, 99, 235, 0.065);
+    --dot-color: rgba(124, 58, 237, 0.16);
+    --panel-bg: rgba(244, 248, 254, 0.84);
+    --panel-border: rgba(37, 99, 235, 0.20);
+    --panel-shadow: 0 22px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(124, 58, 237, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --aside-bg: linear-gradient(165deg, rgba(232, 240, 252, 0.92) 0%, rgba(238, 234, 252, 0.86) 100%);
+    --card-bg: linear-gradient(135deg, rgba(248, 251, 255, 0.94) 0%, rgba(236, 243, 253, 0.96) 100%);
+    --card-border: rgba(37, 99, 235, 0.18);
+    --featured-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.20) 0%, rgba(37, 99, 235, 0.18) 34%, rgba(124, 58, 237, 0.22) 68%, rgba(225, 29, 72, 0.20) 100%);
+    --text-primary: #0b1224;
+    --text-secondary: #1e293b;
+    --text-muted: #475569;
+    --title-grad: linear-gradient(95deg, #0b1224 0%, #0284c7 32%, #2563eb 54%, #7c3aed 76%, #e11d48 100%);
+    --input-bg: rgba(255, 255, 255, 0.92);
+    --surface-chip: rgba(37, 99, 235, 0.08);
+    --surface-chip-hover: rgba(124, 58, 237, 0.15);
+    --rail-bg: rgba(230, 236, 245, 0.90);
+    --avatar-core-bg: linear-gradient(155deg, #f8fbff 0%, #e4ecf8 100%);
+    --avatar-core-overlay: linear-gradient(180deg, rgba(2, 132, 199, 0.18) 0%, rgba(124, 58, 237, 0.16) 55%, rgba(225, 29, 72, 0.18) 100%);
+    --avatar-initials: #0b1224;
+    --avatar-handle: #0284c7;
+    --avatar-badge-bg: #f4f8fe;
+}
+
+/* Hide native browser scrollbar */
+html, body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Adaptive Background */
+body {
+    background-color: var(--bg-base);
+    background-image: var(--bg-gradient);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.3s ease;
+}
+
+/* Subtle Technical Grid Mesh */
+.cyber-dots {
+    background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+    background-size: 32px 32px, 32px 32px, 32px 32px;
+}
+
+/* Permanent Right-Edge Neon Gradient Scrollbar Rail & Thumb */
+#neon-scroll-rail {
+    position: fixed;
+    right: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 6px;
+    border-radius: 9999px;
+    background: var(--rail-bg);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 9999;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: inset 0 0 6px rgba(15, 23, 42, 0.25);
+    transition: width 0.2s ease, border-color 0.2s ease, background-color 0.3s ease;
+}
+
+#neon-scroll-rail:hover,
+#neon-scroll-rail.dragging {
+    width: 8px;
+    border-color: rgba(0, 245, 212, 0.75);
+}
+
+#neon-scroll-thumb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 64px;
+    min-height: 44px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #00F5D4 0%, #3B82F6 25%, #9B5DE5 50%, #FF2A5F 75%, #FF1E56 100%);
+    box-shadow:
+        0 0 12px rgba(0, 245, 212, 0.7),
+        0 0 18px rgba(255, 42, 95, 0.55),
+        inset 0 0 4px rgba(255, 255, 255, 0.5);
+    cursor: grab;
+    will-change: transform, height;
+    transition: filter 0.2s ease;
+}
+
+#neon-scroll-rail.dragging #neon-scroll-thumb,
+#neon-scroll-thumb:active {
+    cursor: grabbing;
+    filter: brightness(1.18);
+}
+
+/* Adaptive Glassmorphism Command Panel */
+.command-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--panel-border);
+    box-shadow: var(--panel-shadow);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.aside-deck {
+    background: var(--aside-bg);
+    border-color: var(--panel-border);
+    transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+/* Rotating Neon Ring for Avatar */
+.neon-avatar-ring {
+    background: conic-gradient(from 0deg, #00F5D4, #3B82F6, #9B5DE5, #FF2A5F, #FF1E56, #00F5D4);
+}
+
+/* Adaptive Avatar Core (AC // LanZ) */
+.avatar-core {
+    background: var(--avatar-core-bg);
+    transition: background 0.35s ease, border-color 0.35s ease;
+}
+.avatar-core-overlay {
+    background: var(--avatar-core-overlay);
+}
+.avatar-initials {
+    color: var(--avatar-initials);
+    transition: color 0.3s ease;
+}
+.avatar-handle {
+    color: var(--avatar-handle);
+    transition: color 0.3s ease;
+}
+.avatar-badge {
+    background: var(--avatar-badge-bg);
+    transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+/* Gradient Title */
+.title-gradient {
+    background: var(--title-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Interactive Link Cards with Radial Spotlight */
+.link-card {
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
+    overflow: hidden;
+    transform-style: preserve-3d;
+}
+
+.link-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(0, 245, 212, 0.18),
+        rgba(155, 93, 229, 0.14) 45%,
+        transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.link-card:hover::before {
+    opacity: 1;
+}
+
+.link-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Featured Card #1 (Portfolio & CertVault) */
+.featured-card {
+    background: var(--featured-bg);
+    border: 1.5px solid rgba(0, 245, 212, 0.65);
+    box-shadow: 0 0 28px rgba(0, 245, 212, 0.18), inset 0 0 18px rgba(155, 93, 229, 0.14);
+}
+
+.featured-card:hover {
+    border-color: #FF2A5F;
+    box-shadow: 0 0 36px rgba(255, 42, 95, 0.30), 0 0 20px rgba(0, 245, 212, 0.24);
+}
+
+/* High-Contrast Neon Refinements for Slate-Ice Light Theme */
+html[data-theme="light"] .link-card {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .featured-card {
+    border-color: rgba(2, 132, 199, 0.65);
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16), 0 0 18px rgba(124, 58, 237, 0.14);
+}
+html[data-theme="light"] .featured-card:hover {
+    border-color: #e11d48;
+    box-shadow: 0 12px 32px rgba(225, 29, 72, 0.22), 0 0 18px rgba(2, 132, 199, 0.20);
+}
+html[data-theme="light"] .hud-divider {
+    border-color: rgba(37, 99, 235, 0.16);
+}
+html[data-theme="light"] .hud-btn {
+    background: var(--surface-chip);
+    border-color: rgba(37, 99, 235, 0.20);
+    color: var(--text-primary);
+}
+html[data-theme="light"] .hud-btn:hover {
+    background: var(--surface-chip-hover);
+    border-color: rgba(124, 58, 237, 0.40);
+}
+html[data-theme="light"] .hud-input {
+    background: var(--input-bg);
+    border-color: rgba(37, 99, 235, 0.25);
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="light"] .hud-input:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+html[data-theme="light"] .hud-text-main {
+    color: var(--text-primary);
+}
+html[data-theme="light"] .hud-text-sub {
+    color: var(--text-secondary);
+}
+html[data-theme="light"] .hud-text-muted {
+    color: var(--text-muted);
+}
+html[data-theme="light"] .hud-badge {
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.16), rgba(124, 58, 237, 0.16));
+    color: #0284c7;
+    border-color: rgba(2, 132, 199, 0.45);
+}
+html[data-theme="light"] .hud-status-pill {
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.14), rgba(124, 58, 237, 0.12));
+    border-color: rgba(2, 132, 199, 0.45);
+    color: #0284c7;
+    font-weight: 700;
+}
+html[data-theme="light"] .hud-chip-cyan {
+    background: rgba(2, 132, 199, 0.15);
+    color: #0284c7;
+    border-color: rgba(2, 132, 199, 0.45);
+    font-weight: 600;
+}
+html[data-theme="light"] .hud-chip-blue {
+    background: rgba(37, 99, 235, 0.15);
+    color: #2563eb;
+    border-color: rgba(37, 99, 235, 0.42);
+    font-weight: 600;
+}
+html[data-theme="light"] .hud-chip-purple {
+    background: rgba(124, 58, 237, 0.15);
+    color: #7c3aed;
+    border-color: rgba(124, 58, 237, 0.42);
+    font-weight: 600;
+}
+html[data-theme="light"] .hud-chip-rose {
+    background: rgba(225, 29, 72, 0.14);
+    color: #e11d48;
+    border-color: rgba(225, 29, 72, 0.42);
+    font-weight: 600;
+}
+
+/* Deep Saturated Card Icons in Light Mode */
+html[data-theme="light"] .icon-web {
+    background: rgba(2, 132, 199, 0.16);
+    color: #0284c7;
+    border-color: rgba(2, 132, 199, 0.48);
+}
+html[data-theme="light"] .icon-wa {
+    background: rgba(5, 150, 105, 0.15);
+    color: #059669;
+    border-color: rgba(5, 150, 105, 0.45);
+}
+html[data-theme="light"] .icon-ig {
+    background: rgba(225, 29, 72, 0.15);
+    color: #e11d48;
+    border-color: rgba(225, 29, 72, 0.45);
+}
+html[data-theme="light"] .icon-li {
+    background: rgba(37, 99, 235, 0.15);
+    color: #2563eb;
+    border-color: rgba(37, 99, 235, 0.45);
+}
+html[data-theme="light"] .x-icon-box {
+    background: rgba(11, 18, 36, 0.10);
+    color: #0b1224;
+    border-color: rgba(11, 18, 36, 0.30);
+}
+html[data-theme="light"] .icon-tt {
+    background: rgba(225, 29, 72, 0.15);
+    color: #e11d48;
+    border-color: rgba(225, 29, 72, 0.45);
+}
+html[data-theme="light"] .icon-dc {
+    background: rgba(124, 58, 237, 0.16);
+    color: #7c3aed;
+    border-color: rgba(124, 58, 237, 0.45);
+}
+html[data-theme="light"] .icon-yt {
+    background: rgba(220, 38, 38, 0.15);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.45);
+}
+html[data-theme="light"] .icon-fb {
+    background: rgba(37, 99, 235, 0.16);
+    color: #2563eb;
+    border-color: rgba(37, 99, 235, 0.45);
+}
+html[data-theme="light"] .icon-mail {
+    background: rgba(225, 29, 72, 0.15);
+    color: #e11d48;
+    border-color: rgba(225, 29, 72, 0.45);
+}
