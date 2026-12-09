@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Generador QR Estándar ISO/IEC 18004 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -332,19 +334,36 @@
             <div class="space-y-1">
                 <span class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">NEURAL LINK QR</span>
                 <h2 class="font-display text-base font-bold text-white">Alan Castro Carpio | LanZ</h2>
-                <p class="text-xs text-slate-400">Escanea para abrir todos mis enlaces</p>
+                <p class="text-xs text-slate-400">Escanea con cualquier cámara para abrir</p>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-white inline-block mx-auto shadow-xl border-2 border-cyan-400">
-                <canvas id="qrCanvas" width="192" height="192" class="block"></canvas>
+            <!-- Selector rápido entre Link Hub y Portafolio -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-[11px]">
+                <button id="qrModeHub" onclick="setQrTarget('hub')" class="py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 font-semibold transition">
+                    Link Hub
+                </button>
+                <button id="qrModePortfolio" onclick="setQrTarget('portfolio')" class="py-1.5 px-2 rounded-lg text-slate-300 hover:text-white border border-transparent transition">
+                    Portafolio
+                </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white inline-block mx-auto shadow-xl border-2 border-cyan-400">
+                <canvas id="qrCanvas" width="220" height="220" class="block"></canvas>
             </div>
 
             <p id="qrUrlText" class="font-mono text-[10px] text-slate-400 break-all px-2"></p>
 
-            <button onclick="copyCurrentUrl()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-rose-500/25 hover:from-cyan-500/35 hover:to-rose-500/35 border border-cyan-400/50 font-mono text-xs font-bold text-white transition flex items-center justify-center gap-2">
-                <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-300"></i>
-                <span>Copiar Enlace del Hub</span>
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="downloadQrPng()" class="py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-purple-500/25 border border-white/15 hover:border-purple-400/50 font-mono text-[11px] font-bold text-white transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-purple-300"></i>
+                    <span>Descargar PNG</span>
+                </button>
+
+                <button onclick="copyCurrentQrUrl()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-rose-500/25 hover:from-cyan-500/35 hover:to-rose-500/35 border border-cyan-400/50 font-mono text-[11px] font-bold text-white transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-300"></i>
+                    <span>Copiar URL</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -585,10 +604,10 @@
                 categories: ['pro'],
                 featured: true,
                 title: 'Portafolio & CertVault',
-                subtitle: 'alancopilot.github.io/my-profile-alan-castro-carpio',
+                subtitle: 'alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio',
                 badge: 'WEB OFICIAL',
-                url: 'https://alancopilot.github.io/my-profile-alan-castro-carpio/',
-                copyText: 'https://alancopilot.github.io/my-profile-alan-castro-carpio/',
+                url: 'https://alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio/',
+                copyText: 'https://alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio/',
                 copyMessage: 'URL de Página Web oficial copiada',
                 hoverBorder: 'hover:border-cyan-400',
                 iconStyle: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
@@ -870,11 +889,15 @@
         }
 
         function copyCurrentUrl() {
-            copyValue(window.location.href, 'URL del Neural Link Hub copiada');
+            copyValue(getActiveQrUrl(), 'URL copiada al portapapeles');
+        }
+
+        function copyCurrentQrUrl() {
+            copyValue(getActiveQrUrl(), 'URL del código QR copiada');
         }
 
         function shareHub() {
-            const url = window.location.href;
+            const url = getHubCanonicalUrl();
             if (navigator.share) {
                 navigator.share({
                     title: 'Alan Castro Carpio | LanZ — Neural Link Hub',
@@ -888,7 +911,9 @@
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
-            document.getElementById('toastText').textContent = msg;
+            document.getElementById('toastMsg')
+                ? (document.getElementById('toastMsg').textContent = msg)
+                : (document.getElementById('toastText').textContent = msg);
             toast.classList.remove('translate-y-24', 'opacity-0');
             clearTimeout(window._toastTimeout);
             window._toastTimeout = setTimeout(() => {
@@ -896,73 +921,360 @@
             }, 3000);
         }
 
-        function drawOfflineQrMatrix(canvas, text) {
+        /* ==========================================================================
+           GENERADOR DE CÓDIGO QR ESTÁNDAR ISO/IEC 18004 (100% ESCANEABLE)
+           ========================================================================== */
+        let currentQrMode = 'hub';
+
+        function getHubCanonicalUrl() {
+            return 'https://alancopilot.github.io/LinkHub-AlanCastroCarpio/';
+        }
+
+        function getActiveQrUrl() {
+            return currentQrMode === 'portfolio'
+                ? 'https://alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio/'
+                : 'https://alancopilot.github.io/LinkHub-AlanCastroCarpio/';
+        }
+
+        // Implementación autocontenida de respaldo (Byte mode, Nivel L/M) por si el CDN no está disponible offline
+        const InlineQrEncoder = (function () {
+            const EXP = new Uint8Array(512);
+            const LOG = new Uint8Array(256);
+            let x = 1;
+            for (let i = 0; i < 255; i++) {
+                EXP[i] = x;
+                LOG[x] = i;
+                x <<= 1;
+                if (x & 0x100) x ^= 0x11d;
+            }
+            for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+            function gfMul(a, b) {
+                return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+            }
+
+            function rsGeneratorPoly(ecLen) {
+                let poly = new Uint8Array([1]);
+                for (let i = 0; i < ecLen; i++) {
+                    const next = new Uint8Array(poly.length + 1);
+                    const factor = EXP[i];
+                    for (let j = 0; j < poly.length; j++) {
+                        next[j] ^= poly[j];
+                        next[j + 1] ^= gfMul(poly[j], factor);
+                    }
+                    poly = next;
+                }
+                return poly;
+            }
+
+            function rsComputeEc(data, ecLen) {
+                const gen = rsGeneratorPoly(ecLen);
+                const rem = new Uint8Array(ecLen);
+                for (let i = 0; i < data.length; i++) {
+                    const coef = data[i] ^ rem[0];
+                    rem.copyWithin(0, 1);
+                    rem[ecLen - 1] = 0;
+                    if (coef !== 0) {
+                        for (let j = 0; j < ecLen; j++) {
+                            rem[j] ^= gfMul(gen[j + 1], coef);
+                        }
+                    }
+                }
+                return rem;
+            }
+
+            // Capacidades Nivel L para versiones 1 a 10: [version, totalCodewords, ecCodewordsPerBlock, numBlocks, alignPos[]]
+            const VERSIONS = [
+                null,
+                [1, 26, 7, 1, []],
+                [2, 44, 10, 1, [6, 18]],
+                [3, 70, 15, 1, [6, 22]],
+                [4, 100, 20, 1, [6, 26]],
+                [5, 134, 26, 1, [6, 30]],
+                [6, 172, 18, 2, [6, 34]],
+                [7, 196, 20, 2, [6, 22, 38]],
+                [8, 242, 24, 2, [6, 24, 42]],
+                [9, 292, 30, 2, [6, 26, 46]],
+                [10, 346, 18, 4, [6, 28, 50]]
+            ];
+
+            function encode(text) {
+                const bytes = new TextEncoder().encode(text);
+                let cfg = null;
+                for (let v = 1; v <= 10; v++) {
+                    const [, totalCw, ecCw, blocks] = VERSIONS[v];
+                    const dataCap = totalCw - ecCw * blocks;
+                    const headerBits = v <= 9 ? 12 : 20;
+                    if (Math.ceil((headerBits + bytes.length * 8) / 8) <= dataCap) {
+                        cfg = VERSIONS[v];
+                        break;
+                    }
+                }
+                if (!cfg) cfg = VERSIONS[10];
+                const [ver, totalCw, ecCw, blocks, alignPos] = cfg;
+                const dataCap = totalCw - ecCw * blocks;
+                const size = ver * 4 + 17;
+
+                // Construir flujo de bits (Modo Byte 0100)
+                const bits = [];
+                const pushBits = (val, len) => {
+                    for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+                };
+                pushBits(0b0100, 4);
+                pushBits(bytes.length, ver <= 9 ? 8 : 16);
+                for (const b of bytes) pushBits(b, 8);
+                const maxBits = dataCap * 8;
+                pushBits(0, Math.min(4, maxBits - bits.length));
+                while (bits.length % 8 !== 0) bits.push(0);
+                const padBytes = [0xec, 0x11];
+                let padIdx = 0;
+                while (bits.length < maxBits) {
+                    pushBits(padBytes[padIdx % 2], 8);
+                    padIdx++;
+                }
+
+                const dataCw = new Uint8Array(dataCap);
+                for (let i = 0; i < dataCap; i++) {
+                    let val = 0;
+                    for (let b = 0; b < 8; b++) val = (val << 1) | bits[i * 8 + b];
+                    dataCw[i] = val;
+                }
+
+                // Dividir bloques e intercalar
+                const shortBlocks = blocks - (dataCap % blocks);
+                const shortLen = Math.floor(dataCap / blocks);
+                const dataBlocks = [];
+                const ecBlocks = [];
+                let offset = 0;
+                for (let b = 0; b < blocks; b++) {
+                    const len = shortLen + (b >= shortBlocks ? 1 : 0);
+                    const slice = dataCw.slice(offset, offset + len);
+                    offset += len;
+                    dataBlocks.push(slice);
+                    ecBlocks.push(rsComputeEc(slice, ecCw));
+                }
+
+                const finalCw = [];
+                const maxDataLen = shortLen + (shortBlocks < blocks ? 1 : 0);
+                for (let i = 0; i < maxDataLen; i++) {
+                    for (let b = 0; b < blocks; b++) {
+                        if (i < dataBlocks[b].length) finalCw.push(dataBlocks[b][i]);
+                    }
+                }
+                for (let i = 0; i < ecCw; i++) {
+                    for (let b = 0; b < blocks; b++) {
+                        finalCw.push(ecBlocks[b][i]);
+                    }
+                }
+
+                const modules = Array.from({ length: size }, () => Array(size).fill(false));
+                const isFunc = Array.from({ length: size }, () => Array(size).fill(false));
+
+                const setFunc = (r, c, dark) => {
+                    if (r >= 0 && r < size && c >= 0 && c < size) {
+                        modules[r][c] = dark;
+                        isFunc[r][c] = true;
+                    }
+                };
+
+                const drawFinder = (r0, c0) => {
+                    for (let r = -1; r <= 7; r++) {
+                        for (let c = -1; c <= 7; c++) {
+                            const dark = r >= 0 && r <= 6 && c >= 0 && c <= 6 &&
+                                (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                            setFunc(r0 + r, c0 + c, dark);
+                        }
+                    }
+                };
+
+                drawFinder(0, 0);
+                drawFinder(0, size - 7);
+                drawFinder(size - 7, 0);
+
+                // Patrones de alineación
+                for (let i = 0; i < alignPos.length; i++) {
+                    for (let j = 0; j < alignPos.length; j++) {
+                        if ((i === 0 && j === 0) || (i === 0 && j === alignPos.length - 1) || (i === alignPos.length - 1 && j === 0)) continue;
+                        const r0 = alignPos[i], c0 = alignPos[j];
+                        for (let r = -2; r <= 2; r++) {
+                            for (let c = -2; c <= 2; c++) {
+                                setFunc(r0 + r, c0 + c, Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+                            }
+                        }
+                    }
+                }
+
+                // Timing patterns & dark module
+                for (let i = 8; i < size - 8; i++) {
+                    setFunc(6, i, i % 2 === 0);
+                    setFunc(i, 6, i % 2 === 0);
+                }
+                setFunc(size - 8, 8, true);
+
+                // Reservar áreas de formato (y versión si >= 7)
+                for (let i = 0; i < 9; i++) {
+                    if (i !== 6) {
+                        setFunc(8, i, false);
+                        setFunc(i, 8, false);
+                    }
+                }
+                for (let i = 0; i < 8; i++) {
+                    setFunc(8, size - 1 - i, false);
+                    setFunc(size - 1 - i, 8, false);
+                }
+                if (ver >= 7) {
+                    for (let i = 0; i < 6; i++) {
+                        for (let j = 0; j < 3; j++) {
+                            setFunc(size - 11 + j, i, false);
+                            setFunc(i, size - 11 + j, false);
+                        }
+                    }
+                }
+
+                // Colocar bits de datos en zigzag con máscara 0 ((r + c) % 2 === 0)
+                let bitIdx = 0;
+                const totalBits = finalCw.length * 8;
+                let upward = true;
+                for (let right = size - 1; right >= 1; right -= 2) {
+                    if (right === 6) right = 5;
+                    for (let vert = 0; vert < size; vert++) {
+                        const r = upward ? (size - 1 - vert) : vert;
+                        for (let j = 0; j < 2; j++) {
+                            const c = right - j;
+                            if (!isFunc[r][c]) {
+                                let dark = false;
+                                if (bitIdx < totalBits) {
+                                    dark = ((finalCw[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1) === 1;
+                                    bitIdx++;
+                                }
+                                if ((r + c) % 2 === 0) dark = !dark;
+                                modules[r][c] = dark;
+                            }
+                        }
+                    }
+                    upward = !upward;
+                }
+
+                // Información de formato: Nivel L (01) + Máscara 0 (000) -> 0x77c4 (con XOR 0x5412)
+                const fmtBits = 0x77c4;
+                for (let i = 0; i <= 5; i++) setFunc(8, i, ((fmtBits >>> i) & 1) === 1);
+                setFunc(8, 7, ((fmtBits >>> 6) & 1) === 1);
+                setFunc(8, 8, ((fmtBits >>> 7) & 1) === 1);
+                setFunc(7, 8, ((fmtBits >>> 8) & 1) === 1);
+                for (let i = 9; i < 15; i++) setFunc(14 - i, 8, ((fmtBits >>> i) & 1) === 1);
+                for (let i = 0; i < 8; i++) setFunc(size - 1 - i, 8, ((fmtBits >>> i) & 1) === 1);
+                for (let i = 8; i < 15; i++) setFunc(8, size - 15 + i, ((fmtBits >>> i) & 1) === 1);
+
+                // Información de versión para v7-v10
+                const VER_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
+                if (ver >= 7 && VER_BITS[ver]) {
+                    const vb = VER_BITS[ver];
+                    for (let i = 0; i < 18; i++) {
+                        const bit = ((vb >>> i) & 1) === 1;
+                        const a = Math.floor(i / 3), b = i % 3;
+                        setFunc(size - 11 + b, a, bit);
+                        setFunc(a, size - 11 + b, bit);
+                    }
+                }
+
+                return {
+                    getModuleCount: () => size,
+                    isDark: (r, c) => modules[r][c]
+                };
+            }
+
+            return { encode };
+        })();
+
+        function drawScannableQrMatrix(canvas, text) {
             const ctx = canvas.getContext('2d');
-            const size = 25;
-            const cell = Math.floor(canvas.width / (size + 2));
-            const offset = Math.floor((canvas.width - cell * size) / 2);
+            let qrModel = null;
 
+            if (typeof window.qrcode === 'function') {
+                try {
+                    const qr = window.qrcode(0, 'M');
+                    qr.addData(text);
+                    qr.make();
+                    qrModel = {
+                        getModuleCount: () => qr.getModuleCount(),
+                        isDark: (r, c) => qr.isDark(r, c)
+                    };
+                } catch (e) {
+                    qrModel = null;
+                }
+            }
+
+            if (!qrModel) {
+                qrModel = InlineQrEncoder.encode(text);
+            }
+
+            const count = qrModel.getModuleCount();
+            const quietModules = 3; // Zona silenciosa blanca obligatoria alrededor del QR
+            const totalModules = count + quietModules * 2;
+            const pixelSize = 220;
+            const scale = Math.max(4, Math.floor(pixelSize / totalModules));
+            const finalCanvasSize = totalModules * scale;
+
+            canvas.width = finalCanvasSize;
+            canvas.height = finalCanvasSize;
+            canvas.style.width = '204px';
+            canvas.style.height = '204px';
+
+            // Fondo blanco puro de alto contraste
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, finalCanvasSize, finalCanvasSize);
 
-            let seed = 2166136261;
-            for (let i = 0; i < text.length; i++) {
-                seed ^= text.charCodeAt(i);
-                seed = Math.imul(seed, 16777619);
-            }
-
-            function nextBit() {
-                seed ^= seed << 13;
-                seed ^= seed >>> 17;
-                seed ^= seed << 5;
-                return (seed >>> 0) % 2 === 0;
-            }
-
-            const matrix = Array.from({ length: size }, () => Array(size).fill(false));
-
-            function addFinder(r0, c0) {
-                for (let r = 0; r < 7; r++) {
-                    for (let c = 0; c < 7; c++) {
-                        const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-                        const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-                        matrix[r0 + r][c0 + c] = isBorder || isCenter;
-                    }
-                }
-            }
-
-            addFinder(0, 0);
-            addFinder(0, size - 7);
-            addFinder(size - 7, 0);
-
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    const inTopLeft = r < 8 && c < 8;
-                    const inTopRight = r < 8 && c >= size - 8;
-                    const inBottomLeft = r >= size - 8 && c < 8;
-                    if (!inTopLeft && !inTopRight && !inBottomLeft) {
-                        matrix[r][c] = nextBit();
-                    }
-                }
-            }
-
-            ctx.fillStyle = '#060a18';
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    if (matrix[r][c]) {
-                        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            // Módulos oscuros nítidos sin suavizado
+            ctx.fillStyle = '#070D19';
+            for (let r = 0; r < count; r++) {
+                for (let c = 0; c < count; c++) {
+                    if (qrModel.isDark(r, c)) {
+                        ctx.fillRect(
+                            (c + quietModules) * scale,
+                            (r + quietModules) * scale,
+                            scale,
+                            scale
+                        );
                     }
                 }
             }
         }
 
-        function openQrModal() {
-            const currentUrl = window.location.href;
-            document.getElementById('qrUrlText').textContent = currentUrl;
-            drawOfflineQrMatrix(document.getElementById('qrCanvas'), currentUrl);
+        function setQrTarget(mode) {
+            currentQrMode = mode;
+            const hubBtn = document.getElementById('qrModeHub');
+            const portBtn = document.getElementById('qrModePortfolio');
+            if (mode === 'hub') {
+                hubBtn.className = 'py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 font-semibold transition';
+                portBtn.className = 'py-1.5 px-2 rounded-lg text-slate-300 hover:text-white border border-transparent transition';
+            } else {
+                portBtn.className = 'py-1.5 px-2 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-400/50 font-semibold transition';
+                hubBtn.className = 'py-1.5 px-2 rounded-lg text-slate-300 hover:text-white border border-transparent transition';
+            }
+            const targetUrl = getActiveQrUrl();
+            document.getElementById('qrUrlText').textContent = targetUrl;
+            drawScannableQrMatrix(document.getElementById('qrCanvas'), targetUrl);
+        }
 
+        function downloadQrPng() {
+            const canvas = document.getElementById('qrCanvas');
+            const link = document.createElement('a');
+            link.download = currentQrMode === 'portfolio'
+                ? 'QR-Portafolio-AlanCastroCarpio.png'
+                : 'QR-LinkHub-AlanCastroCarpio.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Imagen QR descargada en PNG');
+        }
+
+        function openQrModal() {
+            setQrTarget(currentQrMode);
             const modal = document.getElementById('qrModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
         }
 
         function closeQrModal() {
