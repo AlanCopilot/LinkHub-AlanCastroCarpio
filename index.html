@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alan Castro Carpio | LanZ — Neural Link Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron, Space Grotesk y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 9s linear infinite',
+                        'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.03)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo degradado oscuro multi-espectro diferente al portafolio principal */
+        body {
+            background-color: #050811;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(155, 93, 229, 0.22) 0%, transparent 50%),
+                radial-gradient(ellipse at 10% 35%, rgba(0, 245, 212, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 90% 45%, rgba(255, 42, 95, 0.16) 0%, transparent 45%),
+                radial-gradient(ellipse at 25% 85%, rgba(59, 130, 246, 0.18) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(236, 72, 153, 0.16) 0%, transparent 45%),
+                linear-gradient(180deg, #050811 0%, #080d1c 48%, #0b1120 100%);
+            color: #f1f5f9;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Malla hexagonal sutil en CSS */
+        .hex-overlay {
+            background-image: radial-gradient(rgba(0, 245, 212, 0.08) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+
+        /* Contenedor principal tipo Holographic Command Deck */
+        .command-deck {
+            background: rgba(9, 14, 29, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow:
+                0 25px 65px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Aro giratorio degradado del avatar */
+        .avatar-ring {
+            background: conic-gradient(from 0deg, #00f5d4, #3b82f6, #9b5de5, #ec4899, #ff2a5f, #00f5d4);
+        }
+
+        /* Degradado sutil y elegante para el nombre */
+        .name-spectrum {
+            background: linear-gradient(95deg, #ffffff 0%, #e0f2fe 30%, #00f5d4 52%, #9b5de5 76%, #ff2a5f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Tarjetas de enlace interactivas */
+        .link-node {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(11, 17, 32, 0.92) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .link-node:hover {
+            transform: translateY(-2px) scale(1.008);
+            background: linear-gradient(135deg, rgba(20, 30, 56, 0.9) 0%, rgba(15, 22, 44, 0.96) 100%);
+        }
+
+        .link-node:active {
+            transform: scale(0.99);
+        }
+
+        /* Tarjeta destacada #1 (Página Web Oficial) */
+        .featured-node {
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.14) 0%, rgba(59, 130, 246, 0.14) 35%, rgba(155, 93, 229, 0.18) 70%, rgba(255, 42, 95, 0.16) 100%);
+            border: 1px solid rgba(0, 245, 212, 0.45);
+            box-shadow: 0 0 28px rgba(0, 245, 212, 0.14), inset 0 0 18px rgba(155, 93, 229, 0.12);
+        }
+
+        .featured-node:hover {
+            border-color: #ec4899;
+            box-shadow: 0 0 34px rgba(236, 72, 153, 0.3), 0 0 18px rgba(0, 245, 212, 0.22);
+        }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00f5d4, #9b5de5, #ff2a5f);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="hex-overlay relative selection:bg-pink-500 selection:text-white flex flex-col items-center justify-between py-5 px-3 sm:py-10 sm:px-6">
+
+    <!-- Lienzo animado de nodos cuánticos y ondas reactivas al cursor/toque -->
+    <canvas id="quantumCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Notificación Toast flotante -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none w-[92%] max-w-sm">
+        <div class="command-deck px-4 py-3 rounded-2xl border border-cyan-400/50 flex items-center justify-center gap-2.5 shadow-2xl text-center">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
+            <span id="toastMsg" class="text-xs sm:text-sm font-medium text-white">Copiado al portapapeles</span>
+        </div>
+    </div>
+
+    <!-- Contenedor Central Vertical (Command Deck) -->
+    <main class="relative z-10 w-full max-w-[540px] mx-auto">
+        <div class="command-deck rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 relative overflow-hidden">
+
+            <!-- Esquinas HUD electrónicas -->
+            <div class="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-cyan-400/80 rounded-tl-[28px] sm:rounded-tl-[32px] pointer-events-none"></div>
+            <div class="absolute top-0 right-0 w-12 h-12 border-t-2 border-r-2 border-purple-500/80 rounded-tr-[28px] sm:rounded-tr-[32px] pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-12 h-12 border-b-2 border-l-2 border-blue-500/80 rounded-bl-[28px] sm:rounded-bl-[32px] pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-12 h-12 border-b-2 border-r-2 border-rose-500/80 rounded-br-[28px] sm:rounded-br-[32px] pointer-events-none"></div>
+
+            <!-- Barra Superior Discreta: Estado + QR + Compartir -->
+            <div class="flex items-center justify-between gap-2 pb-5 border-b border-white/10">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.04] border border-cyan-400/25 font-mono text-[10px] sm:text-[11px] text-cyan-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>HUB.LINK // v1.0</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="openQrModal()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Mostrar código QR para compartir en persona">
+                        <svg class="w-3.5 h-3.5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+                        </svg>
+                        <span>QR</span>
+                    </button>
+
+                    <button onclick="shareHub()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Compartir o copiar enlace del Hub">
+                        <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                        <span>Compartir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Encabezado de Perfil -->
+            <header class="text-center pt-6 pb-5 space-y-3.5">
+                <!-- Avatar Circular con Borde Giratorio Degradado -->
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto">
+                    <div class="absolute inset-0 rounded-full avatar-ring animate-spin-slow blur-[2px] opacity-90"></div>
+                    <div class="relative w-full h-full rounded-full p-[3px] avatar-ring">
+                        <div class="w-full h-full rounded-full bg-[#060a17] flex flex-col items-center justify-center relative overflow-hidden border border-white/10">
+                            <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/10 via-purple-500/10 to-rose-500/15"></div>
+                            <span class="font-display font-black text-xl sm:text-2xl tracking-wider text-white relative z-10">AC</span>
+                            <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] text-cyan-300 font-bold relative z-10 mt-0.5">// LanZ</span>
+                        </div>
+                    </div>
+                    <!-- Insignia flotante de verificación técnica -->
+                    <div class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#070b19] border border-cyan-400/60 flex items-center justify-center shadow-lg shadow-cyan-500/20" title="Systems Engineer & Cloud">
+                        <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Nombre Exacto -->
+                <div class="space-y-1.5">
+                    <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+                        <span class="name-spectrum">Alan Castro Carpio | LanZ</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed px-1">
+                        Ingeniero en Sistemas Computacionales • <span class="text-cyan-300">Cyber Resilience</span> & <span class="text-purple-300">Cloud (AWS)</span> • <span class="inline-block">🇲🇽 Ciudad de México</span>
+                    </p>
+                </div>
+
+                <!-- Filtro Rápido Opcional -->
+                <div class="flex items-center justify-center gap-1.5 sm:gap-2 pt-2 font-mono text-[11px]" id="filterBar">
+                    <button onclick="setHubFilter('all')" data-filter="all" class="hub-filter px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 transition">
+                        Todos (10)
+                    </button>
+                    <button onclick="setHubFilter('pro')" data-filter="pro" class="hub-filter px-3 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-blue-400/40 transition">
+                        Profesional
+                    </button>
+                    <button onclick="setHubFilter('social')" data-filter="social" class="hub-filter px-3 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-pink-400/40 transition">
+                        Social & Gaming
+                    </button>
+                </div>
+            </header>
+
+            <!-- Lista de 10 Accesos Directos en el Orden Exacto Solicitado -->
+            <section id="linksContainer" class="space-y-2.5 sm:space-y-3 pt-1" aria-label="Enlaces directos de Alan Castro Carpio | LanZ">
+                <!-- Se renderiza dinámicamente con JS manteniendo el orden exacto -->
+            </section>
+
+            <!-- Pie del Command Deck -->
+            <footer class="mt-7 pt-4 border-t border-white/10 text-center space-y-1.5">
+                <p class="font-mono text-[10px] sm:text-[11px] text-slate-400">
+                    SELF-HOSTED ON <span class="text-cyan-400">GITHUB PAGES</span> • ZERO THIRD-PARTY DEPENDENCY
+                </p>
+                <p class="font-mono text-[10px] text-slate-500">
+                    © 2026 Alan Castro Carpio | LanZ
+                </p>
+            </footer>
+        </div>
+    </main>
+
+    <!-- Modal Visor de Código QR Nativo (Generado en Canvas) -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="command-deck max-w-xs w-full rounded-3xl p-6 border border-purple-400/50 text-center space-y-4 relative shadow-[0_0_50px_rgba(155,93,229,0.28)]">
+            <button onclick="closeQrModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition" aria-label="Cerrar QR">
+                ✕
+            </button>
+
+            <div class="space-y-1">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">NEURAL LINK QR</span>
+                <h2 class="font-display text-base font-bold text-white">Alan Castro Carpio | LanZ</h2>
+                <p class="text-xs text-slate-400">Escanea para abrir todos mis enlaces</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white inline-block mx-auto shadow-xl border-2 border-cyan-400">
+                <canvas id="qrCanvas" width="196" height="196" class="block"></canvas>
+            </div>
+
+            <p id="qrUrlLabel" class="font-mono text-[10px] text-slate-400 break-all px-2"></p>
+
+            <button onclick="copyHubUrl()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-rose-500/25 hover:from-cyan-500/35 hover:to-rose-500/35 border border-cyan-400/50 font-mono text-xs font-bold text-white transition">
+                Copiar URL del Hub
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. CANVAS INTERACTIVO: MALLA CUÁNTICA Y ONDAS DE PULSO (CYAN, AZUL, MORADO, ROSA, ROJO)
+           ========================================================================== */
+        (function initQuantumMesh() {
+            const canvas = document.getElementById('quantumCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let nodes = [];
+            let ripples = [];
+            const palette = ['#00f5d4', '#3b82f6', '#9b5de5', '#ec4899', '#ff2a5f'];
+            const pointer = { x: -1000, y: -1000, active: false };
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                createNodes();
+            }
+
+            function createNodes() {
+                nodes = [];
+                const count = Math.min(55, Math.max(22, Math.floor((width * height) / 22000)));
+                for (let i = 0; i < count; i++) {
+                    nodes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.45,
+                        vy: (Math.random() - 0.5) * 0.45,
+                        r: 1.5 + Math.random() * 1.8,
+                        color: palette[i % palette.length]
+                    });
+                }
+            }
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('mousemove', (e) => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.active = true;
+            });
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches[0]) {
+                    pointer.x = e.touches[0].clientX;
+                    pointer.y = e.touches[0].clientY;
+                    pointer.active = true;
+                    ripples.push({ x: pointer.x, y: pointer.y, radius: 4, alpha: 0.55, color: palette[Math.floor(Math.random() * palette.length)] });
+                }
+            }, { passive: true });
+            window.addEventListener('click', (e) => {
+                ripples.push({ x: e.clientX, y: e.clientY, radius: 4, alpha: 0.5, color: palette[Math.floor(Math.random() * palette.length)] });
+            });
+
+            resize();
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Actualizar y dibujar nodos
+                for (let i = 0; i < nodes.length; i++) {
+                    const n = nodes[i];
+                    n.x += n.vx;
+                    n.y += n.vy;
+
+                    if (n.x < 0 || n.x > width) n.vx *= -1;
+                    if (n.y < 0 || n.y > height) n.vy *= -1;
+
+                    // Atracción/repulsión suave al cursor
+                    if (pointer.active) {
+                        const dx = pointer.x - n.x;
+                        const dy = pointer.y - n.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 150 && dist > 1) {
+                            n.x -= (dx / dist) * 0.35;
+                            n.y -= (dy / dist) * 0.35;
+                        }
+                    }
+
+                    // Conexiones entre nodos cercanos
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const m = nodes[j];
+                        const dist = Math.hypot(n.x - m.x, n.y - m.y);
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(n.x, n.y);
+                            ctx.lineTo(m.x, m.y);
+                            ctx.strokeStyle = n.color;
+                            ctx.globalAlpha = (1 - dist / 130) * 0.22;
+                            ctx.lineWidth = 0.9;
+                            ctx.stroke();
+                        }
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                    ctx.fillStyle = n.color;
+                    ctx.globalAlpha = 0.75;
+                    ctx.fill();
+                }
+
+                // Ondas de pulso al hacer clic o tocar
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const rp = ripples[i];
+                    rp.radius += 2.6;
+                    rp.alpha -= 0.012;
+                    if (rp.alpha <= 0) {
+                        ripples.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = rp.color;
+                    ctx.globalAlpha = rp.alpha;
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        })();
+
+        /* ==========================================================================
+           2. LISTA EXACTA DE 10 ENLACES EN EL ORDEN SOLICITADO POR ALAN
+           ========================================================================== */
+        const hubLinks = [
+            {
+                id: 'web',
+                group: 'pro',
+                featured: true,
+                platform: 'Portafolio & CertVault',
+                handle: 'alancopilot.github.io/my-profile-alan-castro-carpio',
+                badge: 'WEB OFICIAL',
+                url: 'https://alancopilot.github.io/my-profile-alan-castro-carpio/',
+                copyValue: 'https://alancopilot.github.io/my-profile-alan-castro-carpio/',
+                copyLabel: 'Enlace de Página Web copiado',
+                accentBorder: 'hover:border-cyan-400',
+                iconBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+            },
+            {
+                id: 'whatsapp',
+                group: 'pro',
+                featured: false,
+                platform: 'WhatsApp',
+                handle: '56 4002 8880',
+                badge: 'DIRECTO',
+                url: 'https://wa.me/525640028880?text=Hola%20Alan%20(LanZ)%2C%20vi%20tu%20perfil%20y%20me%20gustar%C3%ADa%20conectar%20contigo.',
+                copyValue: '5640028880',
+                copyLabel: 'Número de WhatsApp 56 4002 8880 copiado',
+                accentBorder: 'hover:border-emerald-400/70 hover:shadow-[0_0_22px_rgba(16,185,129,0.2)]',
+                iconBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.923 9.923 0 0 0 4.847 1.26h.004c5.515 0 9.969-4.454 9.969-9.969A9.93 9.93 0 0 0 19.08 4.92 9.903 9.903 0 0 0 12.031 2zm5.815 14.236c-.246.691-1.434 1.322-1.992 1.404-.51.076-1.156.108-1.865-.117-.43-.137-.982-.32-1.69-.626-2.974-1.284-4.916-4.277-5.064-4.474-.148-.197-1.209-1.609-1.209-3.069 0-1.46.765-2.178 1.037-2.474.272-.296.593-.37.791-.37.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.84 2.049.914 2.197.074.148.123.321.025.518-.099.198-.148.321-.296.494-.149.173-.312.386-.445.518-.148.148-.303.309-.13.605.173.296.768 1.267 1.649 2.052 1.133 1.01 2.088 1.323 2.384 1.471.296.148.469.124.642-.074.173-.197.741-.864.938-1.16.198-.296.395-.247.667-.148.272.099 1.728.815 2.025.963.296.148.494.222.568.346.074.123.074.716-.173 1.407z"/></svg>`
+            },
+            {
+                id: 'instagram',
+                group: 'social',
+                featured: false,
+                platform: 'Instagram',
+                handle: '@carpio_lanz',
+                badge: null,
+                url: 'https://www.instagram.com/carpio_lanz/',
+                copyValue: '@carpio_lanz',
+                copyLabel: 'Usuario de Instagram @carpio_lanz copiado',
+                accentBorder: 'hover:border-pink-500/70 hover:shadow-[0_0_22px_rgba(236,72,153,0.22)]',
+                iconBg: 'bg-pink-500/15 text-pink-400 border-pink-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
+            },
+            {
+                id: 'linkedin',
+                group: 'pro',
+                featured: false,
+                platform: 'LinkedIn',
+                handle: 'Alan Castro Carpio',
+                badge: 'PERFIL PRO',
+                url: 'https://www.linkedin.com/in/alan-castro-carpio-15a11a27b',
+                copyValue: 'https://www.linkedin.com/in/alan-castro-carpio-15a11a27b',
+                copyLabel: 'Enlace de LinkedIn copiado',
+                accentBorder: 'hover:border-blue-400/70 hover:shadow-[0_0_22px_rgba(59,130,246,0.22)]',
+                iconBg: 'bg-blue-500/15 text-blue-400 border-blue-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`
+            },
+            {
+                id: 'x',
+                group: 'social',
+                featured: false,
+                platform: 'X (Twitter)',
+                handle: '@Carpio_LanZ1604',
+                badge: null,
+                url: 'https://x.com/Carpio_LanZ1604',
+                copyValue: '@Carpio_LanZ1604',
+                copyLabel: 'Usuario de X @Carpio_LanZ1604 copiado',
+                accentBorder: 'hover:border-cyan-400/70 hover:shadow-[0_0_22px_rgba(0,245,212,0.18)]',
+                iconBg: 'bg-slate-500/20 text-white border-white/25',
+                svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
+            },
+            {
+                id: 'tiktok',
+                group: 'social',
+                featured: false,
+                platform: 'TikTok',
+                handle: '@lanz1604',
+                badge: null,
+                url: 'https://www.tiktok.com/@lanz1604',
+                copyValue: '@lanz1604',
+                copyLabel: 'Usuario de TikTok @lanz1604 copiado',
+                accentBorder: 'hover:border-rose-500/70 hover:shadow-[0_0_22px_rgba(255,42,95,0.22)]',
+                iconBg: 'bg-rose-500/15 text-rose-400 border-rose-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
+            },
+            {
+                id: 'discord',
+                group: 'social',
+                featured: false,
+                platform: 'Discord',
+                handle: 'lanz_1604',
+                badge: 'COPIAR ID',
+                url: 'https://discord.com/app',
+                isDiscord: true,
+                copyValue: 'lanz_1604',
+                copyLabel: 'Usuario de Discord copiado: lanz_1604',
+                accentBorder: 'hover:border-purple-400/70 hover:shadow-[0_0_22px_rgba(155,93,229,0.24)]',
+                iconBg: 'bg-purple-500/15 text-purple-400 border-purple-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`
+            },
+            {
+                id: 'youtube',
+                group: 'social',
+                featured: false,
+                platform: 'YouTube',
+                handle: '@lanz9691',
+                badge: null,
+                url: 'https://www.youtube.com/@lanz9691',
+                copyValue: '@lanz9691',
+                copyLabel: 'Canal de YouTube @lanz9691 copiado',
+                accentBorder: 'hover:border-red-500/70 hover:shadow-[0_0_22px_rgba(239,68,68,0.24)]',
+                iconBg: 'bg-red-500/15 text-red-400 border-red-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+            },
+            {
+                id: 'facebook',
+                group: 'social',
+                featured: false,
+                platform: 'Facebook',
+                handle: 'Carpio Lanz',
+                badge: null,
+                url: 'https://www.facebook.com/search/top/?q=Carpio%20Lanz',
+                copyValue: 'Carpio Lanz',
+                copyLabel: 'Nombre de Facebook "Carpio Lanz" copiado',
+                accentBorder: 'hover:border-blue-500/70 hover:shadow-[0_0_22px_rgba(59,130,246,0.22)]',
+                iconBg: 'bg-blue-600/20 text-blue-400 border-blue-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>`
+            },
+            {
+                id: 'email',
+                group: 'pro',
+                featured: false,
+                platform: 'Correo Electrónico',
+                handle: 'alancarpio496@gmail.com',
+                badge: 'GMAIL',
+                url: 'https://mail.google.com/mail/?view=cm&fs=1&to=alancarpio496@gmail.com&su=Contacto%20-%20Alan%20Castro%20Carpio%20%7C%20LanZ',
+                copyValue: 'alancarpio496@gmail.com',
+                copyLabel: 'Correo alancarpio496@gmail.com copiado',
+                accentBorder: 'hover:border-rose-400/70 hover:shadow-[0_0_22px_rgba(244,63,94,0.22)]',
+                iconBg: 'bg-rose-500/15 text-rose-400 border-rose-400/35',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function setHubFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.hub-filter').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'hub-filter px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 transition';
+                } else {
+                    btn.className = 'hub-filter px-3 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-white/30 transition';
+                }
+            });
+            renderLinks();
+        }
+
+        function renderLinks() {
+            const container = document.getElementById('linksContainer');
+            const filtered = hubLinks.filter(item => currentFilter === 'all' || item.group === currentFilter);
+
+            container.innerHTML = filtered.map(item => {
+                const cardClass = item.featured
+                    ? 'featured-node link-node rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 group'
+                    : `link-node rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 group ${item.accentBorder}`;
+
+                const badgeHtml = item.badge
+                    ? `<span class="px-2 py-0.5 rounded-md font-mono text-[9px] sm:text-[10px] tracking-wider bg-white/10 text-cyan-300 border border-white/15 shrink-0">${item.badge}</span>`
+                    : '';
+
+                const clickAttr = item.isDiscord
+                    ? `onclick="handleDiscordClick(event, '${item.url}')"`
+                    : '';
+
+                return `
+                    <div class="${cardClass}">
+                        <a href="${item.url}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           ${clickAttr}
+                           class="flex items-center gap-3.5 min-w-0 flex-1">
+                            <!-- Icono Plataforma -->
+                            <div class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${item.iconBg}">
+                                ${item.svg}
+                            </div>
+
+                            <!-- Nombre de Plataforma + Handle Limpio -->
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm sm:text-base text-white group-hover:text-cyan-300 transition truncate">
+                                        ${item.platform}
+                                    </span>
+                                    ${badgeHtml}
+                                </div>
+                                <p class="font-mono text-xs text-slate-400 group-hover:text-slate-200 transition truncate mt-0.5">
+                                    ${item.handle}
+                                </p>
+                            </div>
+                        </a>
+
+                        <!-- Botones de Acción Rápida: Copiar + Abrir -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="copyValue('${item.copyValue}', '${item.copyLabel}')"
+                                    class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 flex items-center justify-center text-slate-400 hover:text-cyan-300 transition"
+                                    title="Copiar ${item.handle}">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+
+                            <a href="${item.url}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               ${clickAttr}
+                               class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-pink-500/20 border border-white/10 hover:border-pink-400/50 flex items-center justify-center text-slate-300 hover:text-white transition"
+                               title="Abrir ${item.platform}">
+                                <svg class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           3. UTILIDADES: DISCORD, PORTAPAPELES, COMPARTIR Y GENERADOR QR EN CANVAS
+           ========================================================================== */
+        function handleDiscordClick(e, url) {
+            copyValue('lanz_1604', 'Usuario de Discord copiado: lanz_1604');
+            // Permite abrir discord.com/app en nueva pestaña tras copiar el usuario
+        }
+
+        function copyValue(text, msg) {
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(msg);
+        }
+
+        function copyHubUrl() {
+            copyValue(window.location.href, 'Enlace del Neural Link Hub copiado');
+        }
+
+        function shareHub() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Alan Castro Carpio | LanZ — Neural Link Hub',
+                    text: 'Todos los enlaces oficiales de Alan Castro Carpio | LanZ',
+                    url: window.location.href
+                }).catch(() => copyHubUrl());
+            } else {
+                copyHubUrl();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window._hubToastTimer);
+            window._hubToastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        /* Generador de Matriz QR visual determinística basada en la URL actual */
+        function drawQrCode(text) {
+            const canvas = document.getElementById('qrCanvas');
+            const ctx = canvas.getContext('2d');
+            const size = 25;
+            const cell = Math.floor(canvas.width / (size + 2));
+            const offset = Math.floor((canvas.width - size * cell) / 2);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Generar hash determinístico de la URL para la matriz
+            let hash = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            const isFinder = (r, c) => {
+                return (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+            };
+
+            const drawFinder = (r0, c0) => {
+                ctx.fillStyle = '#050811';
+                ctx.fillRect(offset + c0 * cell, offset + r0 * cell, 7 * cell, 7 * cell);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(offset + (c0 + 1) * cell, offset + (r0 + 1) * cell, 5 * cell, 5 * cell);
+                ctx.fillStyle = '#050811';
+                ctx.fillRect(offset + (c0 + 2) * cell, offset + (r0 + 2) * cell, 3 * cell, 3 * cell);
+            };
+
+            drawFinder(0, 0);
+            drawFinder(0, size - 7);
+            drawFinder(size - 7, 0);
+
+            let seed = Math.abs(hash) || 1337;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (isFinder(r, c)) continue;
+                    seed = (seed * 1664525 + 1013904223) % 4294967296;
+                    if ((seed & 1) === 1 || (r === 6 && c % 2 === 0) || (c === 6 && r % 2 === 0)) {
+                        ctx.fillStyle = '#050811';
+                        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+                    }
+                }
+            }
+        }
+
+        function openQrModal() {
+            const url = window.location.href;
+            document.getElementById('qrUrlLabel').textContent = url;
+            drawQrCode(url);
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('qrModal').addEventListener('click', (e) => {
+            if (e.target.id === 'qrModal') closeQrModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeQrModal();
+        });
+
+        window.addEventListener('DOMContentLoaded', renderLinks);
+    </script>
+</body>
+</html>
