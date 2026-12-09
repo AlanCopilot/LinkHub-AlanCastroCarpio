@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" class="scroll-smooth" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,6 +14,17 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Generador QR Estándar ISO/IEC 18004 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+    <!-- Inicialización temprana del tema para evitar parpadeos -->
+    <script>
+        (function() {
+            const savedPref = localStorage.getItem('lanz_hub_theme_pref') || 'dark';
+            const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const resolved = savedPref === 'system' ? (systemDark ? 'dark' : 'light') : savedPref;
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.documentElement.setAttribute('data-theme-pref', savedPref);
+        })();
+    </script>
 
     <script>
         tailwind.config = {
@@ -34,39 +45,104 @@
     </script>
 
     <style>
-        /* Ocultar la barra de desplazamiento nativa en todos los navegadores para evitar que Chrome Android/Windows la oculte */
+        /* Variables de Tema: Oscuro (Original Midnight-Blue/Obsidian) y Claro (Slate-Ice Cyber Contrast) */
+        :root,
+        html[data-theme="dark"] {
+            --bg-base: #050811;
+            --bg-gradient:
+                radial-gradient(ellipse at 15% 15%, rgba(0, 245, 212, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 85% 20%, rgba(155, 93, 229, 0.18) 0%, transparent 48%),
+                radial-gradient(ellipse at 80% 85%, rgba(255, 42, 95, 0.16) 0%, transparent 45%),
+                radial-gradient(ellipse at 20% 85%, rgba(59, 130, 246, 0.16) 0%, transparent 45%),
+                linear-gradient(160deg, #050811 0%, #070D19 50%, #0a0f1f 100%);
+            --grid-line: rgba(0, 245, 212, 0.045);
+            --dot-color: rgba(0, 245, 212, 0.09);
+            --panel-bg: rgba(9, 14, 32, 0.78);
+            --panel-border: rgba(255, 255, 255, 0.09);
+            --panel-shadow: 0 25px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            --aside-bg: rgba(255, 255, 255, 0.02);
+            --card-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 16, 34, 0.94) 100%);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --featured-bg: linear-gradient(135deg, rgba(0, 245, 212, 0.14) 0%, rgba(59, 130, 246, 0.14) 35%, rgba(155, 93, 229, 0.18) 70%, rgba(255, 42, 95, 0.16) 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --title-grad: linear-gradient(95deg, #ffffff 0%, #e0f2fe 28%, #00F5D4 52%, #9B5DE5 76%, #FF2A5F 100%);
+            --input-bg: #050811;
+            --surface-chip: rgba(255, 255, 255, 0.04);
+            --surface-chip-hover: rgba(255, 255, 255, 0.12);
+            --rail-bg: rgba(15, 23, 42, 0.78);
+            --avatar-core-bg: linear-gradient(160deg, #060a18 0%, #0b132b 100%);
+            --avatar-core-overlay: linear-gradient(180deg, rgba(0, 245, 212, 0.12) 0%, rgba(155, 93, 229, 0.12) 55%, rgba(255, 42, 95, 0.16) 100%);
+            --avatar-initials: #ffffff;
+            --avatar-handle: #67e8f9;
+            --avatar-badge-bg: #070D19;
+        }
+
+        html[data-theme="light"] {
+            --bg-base: #e6ecf5;
+            --bg-gradient:
+                radial-gradient(ellipse at 12% 14%, rgba(2, 132, 199, 0.22) 0%, transparent 46%),
+                radial-gradient(ellipse at 88% 16%, rgba(124, 58, 237, 0.22) 0%, transparent 48%),
+                radial-gradient(ellipse at 84% 86%, rgba(225, 29, 72, 0.20) 0%, transparent 46%),
+                radial-gradient(ellipse at 16% 86%, rgba(37, 99, 235, 0.20) 0%, transparent 46%),
+                linear-gradient(160deg, #e6ecf5 0%, #e2e9f4 52%, #dfe7f3 100%);
+            --grid-line: rgba(37, 99, 235, 0.065);
+            --dot-color: rgba(124, 58, 237, 0.16);
+            --panel-bg: rgba(244, 248, 254, 0.84);
+            --panel-border: rgba(37, 99, 235, 0.20);
+            --panel-shadow: 0 22px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(124, 58, 237, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --aside-bg: linear-gradient(165deg, rgba(232, 240, 252, 0.92) 0%, rgba(238, 234, 252, 0.86) 100%);
+            --card-bg: linear-gradient(135deg, rgba(248, 251, 255, 0.94) 0%, rgba(236, 243, 253, 0.96) 100%);
+            --card-border: rgba(37, 99, 235, 0.18);
+            --featured-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.20) 0%, rgba(37, 99, 235, 0.18) 34%, rgba(124, 58, 237, 0.22) 68%, rgba(225, 29, 72, 0.20) 100%);
+            --text-primary: #0b1224;
+            --text-secondary: #1e293b;
+            --text-muted: #475569;
+            --title-grad: linear-gradient(95deg, #0b1224 0%, #0284c7 32%, #2563eb 54%, #7c3aed 76%, #e11d48 100%);
+            --input-bg: rgba(255, 255, 255, 0.92);
+            --surface-chip: rgba(37, 99, 235, 0.08);
+            --surface-chip-hover: rgba(124, 58, 237, 0.15);
+            --rail-bg: rgba(230, 236, 245, 0.90);
+            --avatar-core-bg: linear-gradient(155deg, #f8fbff 0%, #e4ecf8 100%);
+            --avatar-core-overlay: linear-gradient(180deg, rgba(2, 132, 199, 0.18) 0%, rgba(124, 58, 237, 0.16) 55%, rgba(225, 29, 72, 0.18) 100%);
+            --avatar-initials: #0b1224;
+            --avatar-handle: #0284c7;
+            --avatar-badge-bg: #f4f8fe;
+        }
+
+        /* Ocultar la barra de desplazamiento nativa */
         html, body {
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE y Edge antiguo */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
         html::-webkit-scrollbar,
         body::-webkit-scrollbar {
-            display: none; /* Chrome, Safari, Opera, Android WebView */
+            display: none;
             width: 0;
             height: 0;
         }
 
-        /* Fondo degradado oscuro cyberpunk (#050811 a #0a0f1f) con acentos neón */
+        /* Fondo adaptativo con transición suave */
         body {
-            background-color: #050811;
-            background-image:
-                radial-gradient(ellipse at 15% 15%, rgba(0, 245, 212, 0.14) 0%, transparent 45%),
-                radial-gradient(ellipse at 85% 20%, rgba(155, 93, 229, 0.18) 0%, transparent 48%),
-                radial-gradient(ellipse at 80% 85%, rgba(244, 63, 94, 0.16) 0%, transparent 45%),
-                radial-gradient(ellipse at 20% 85%, rgba(59, 130, 246, 0.16) 0%, transparent 45%),
-                linear-gradient(160deg, #050811 0%, #080d1a 50%, #0a0f1f 100%);
-            color: #f8fafc;
+            background-color: var(--bg-base);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
             min-height: 100vh;
             overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.3s ease;
         }
 
-        /* Rejilla electrónica sutil */
+        /* Textura de malla técnica sutil */
         .cyber-dots {
-            background-image: radial-gradient(rgba(0, 245, 212, 0.08) 1px, transparent 1px);
-            background-size: 28px 28px;
+            background-image:
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+                radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+            background-size: 32px 32px, 32px 32px, 32px 32px;
         }
 
-        /* Riel y Pulgar de Scrollbar Neón Permanente en el Borde Derecho (Siempre visible en cualquier pantalla) */
+        /* Riel y Pulgar de Scrollbar Neón Permanente en el Borde Derecho */
         #neon-scroll-rail {
             position: fixed;
             right: 3px;
@@ -74,21 +150,21 @@
             bottom: 8px;
             width: 6px;
             border-radius: 9999px;
-            background: rgba(15, 23, 42, 0.78);
-            border: 1px solid rgba(56, 189, 248, 0.28);
+            background: var(--rail-bg);
+            border: 1px solid rgba(56, 189, 248, 0.42);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             z-index: 9999;
             cursor: pointer;
             touch-action: none;
-            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.65);
-            transition: width 0.2s ease, border-color 0.2s ease;
+            box-shadow: inset 0 0 6px rgba(15, 23, 42, 0.25);
+            transition: width 0.2s ease, border-color 0.2s ease, background-color 0.3s ease;
         }
 
         #neon-scroll-rail:hover,
         #neon-scroll-rail.dragging {
             width: 8px;
-            border-color: rgba(0, 245, 212, 0.55);
+            border-color: rgba(0, 245, 212, 0.75);
         }
 
         #neon-scroll-thumb {
@@ -99,11 +175,11 @@
             height: 64px;
             min-height: 44px;
             border-radius: 9999px;
-            background: linear-gradient(180deg, #00f5d4 0%, #3b82f6 25%, #9b5de5 50%, #ec4899 75%, #f43f5e 100%);
+            background: linear-gradient(180deg, #00F5D4 0%, #3B82F6 25%, #9B5DE5 50%, #FF2A5F 75%, #FF1E56 100%);
             box-shadow:
-                0 0 12px rgba(0, 245, 212, 0.65),
-                0 0 18px rgba(236, 72, 153, 0.5),
-                inset 0 0 4px rgba(255, 255, 255, 0.45);
+                0 0 12px rgba(0, 245, 212, 0.7),
+                0 0 18px rgba(255, 42, 95, 0.55),
+                inset 0 0 4px rgba(255, 255, 255, 0.5);
             cursor: grab;
             will-change: transform, height;
             transition: filter 0.2s ease;
@@ -115,25 +191,51 @@
             filter: brightness(1.18);
         }
 
-        /* Panel principal glassmorphism */
+        /* Panel principal glassmorphism adaptativo */
         .command-panel {
-            background: rgba(9, 14, 32, 0.76);
+            background: var(--panel-bg);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow:
-                0 25px 70px rgba(0, 0, 0, 0.7),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--panel-border);
+            box-shadow: var(--panel-shadow);
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .aside-deck {
+            background: var(--aside-bg);
+            border-color: var(--panel-border);
+            transition: background 0.35s ease, border-color 0.35s ease;
         }
 
         /* Aro giratorio degradado para el avatar */
         .neon-avatar-ring {
-            background: conic-gradient(from 0deg, #00F5D4, #3B82F6, #9B5DE5, #EC4899, #F43F5E, #00F5D4);
+            background: conic-gradient(from 0deg, #00F5D4, #3B82F6, #9B5DE5, #FF2A5F, #FF1E56, #00F5D4);
+        }
+
+        /* Núcleo del Avatar AC // LanZ (cambia dinámicamente entre Oscuro y Claro) */
+        .avatar-core {
+            background: var(--avatar-core-bg);
+            transition: background 0.35s ease, border-color 0.35s ease;
+        }
+        .avatar-core-overlay {
+            background: var(--avatar-core-overlay);
+        }
+        .avatar-initials {
+            color: var(--avatar-initials);
+            transition: color 0.3s ease;
+        }
+        .avatar-handle {
+            color: var(--avatar-handle);
+            transition: color 0.3s ease;
+        }
+        .avatar-badge {
+            background: var(--avatar-badge-bg);
+            transition: background 0.35s ease, border-color 0.35s ease;
         }
 
         /* Texto degradado del nombre */
         .title-gradient {
-            background: linear-gradient(95deg, #ffffff 0%, #e0f2fe 28%, #00F5D4 52%, #9B5DE5 76%, #F43F5E 100%);
+            background: var(--title-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -141,9 +243,9 @@
         /* Tarjetas de enlace interactivas con spotlight radial */
         .link-card {
             position: relative;
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 16, 34, 0.94) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
             overflow: hidden;
             transform-style: preserve-3d;
         }
@@ -154,8 +256,8 @@
             inset: 0;
             background: radial-gradient(
                 280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(0, 245, 212, 0.16),
-                rgba(155, 93, 229, 0.1) 45%,
+                rgba(0, 245, 212, 0.18),
+                rgba(155, 93, 229, 0.14) 45%,
                 transparent 75%
             );
             opacity: 0;
@@ -173,20 +275,144 @@
 
         /* Tarjeta destacada #1 (Portafolio & CertVault) */
         .featured-card {
-            background: linear-gradient(
-                135deg,
-                rgba(0, 245, 212, 0.14) 0%,
-                rgba(59, 130, 246, 0.14) 35%,
-                rgba(155, 93, 229, 0.18) 70%,
-                rgba(244, 63, 94, 0.16) 100%
-            );
-            border: 1px solid rgba(0, 245, 212, 0.45);
-            box-shadow: 0 0 28px rgba(0, 245, 212, 0.14), inset 0 0 18px rgba(155, 93, 229, 0.12);
+            background: var(--featured-bg);
+            border: 1.5px solid rgba(0, 245, 212, 0.65);
+            box-shadow: 0 0 28px rgba(0, 245, 212, 0.18), inset 0 0 18px rgba(155, 93, 229, 0.14);
         }
 
         .featured-card:hover {
-            border-color: #EC4899;
-            box-shadow: 0 0 36px rgba(236, 72, 153, 0.28), 0 0 20px rgba(0, 245, 212, 0.22);
+            border-color: #FF2A5F;
+            box-shadow: 0 0 36px rgba(255, 42, 95, 0.30), 0 0 20px rgba(0, 245, 212, 0.24);
+        }
+
+        /* Refinamientos de Alto Contraste Neón en Modo Claro (Slate-Ice) */
+        html[data-theme="light"] .link-card {
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        html[data-theme="light"] .featured-card {
+            border-color: rgba(2, 132, 199, 0.65);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16), 0 0 18px rgba(124, 58, 237, 0.14);
+        }
+        html[data-theme="light"] .featured-card:hover {
+            border-color: #e11d48;
+            box-shadow: 0 12px 32px rgba(225, 29, 72, 0.22), 0 0 18px rgba(2, 132, 199, 0.20);
+        }
+        html[data-theme="light"] .hud-divider {
+            border-color: rgba(37, 99, 235, 0.16);
+        }
+        html[data-theme="light"] .hud-btn {
+            background: var(--surface-chip);
+            border-color: rgba(37, 99, 235, 0.20);
+            color: var(--text-primary);
+        }
+        html[data-theme="light"] .hud-btn:hover {
+            background: var(--surface-chip-hover);
+            border-color: rgba(124, 58, 237, 0.40);
+        }
+        html[data-theme="light"] .hud-input {
+            background: var(--input-bg);
+            border-color: rgba(37, 99, 235, 0.25);
+            color: var(--text-primary);
+            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        html[data-theme="light"] .hud-input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+        }
+        html[data-theme="light"] .hud-text-main {
+            color: var(--text-primary);
+        }
+        html[data-theme="light"] .hud-text-sub {
+            color: var(--text-secondary);
+        }
+        html[data-theme="light"] .hud-text-muted {
+            color: var(--text-muted);
+        }
+        html[data-theme="light"] .hud-badge {
+            background: linear-gradient(90deg, rgba(2, 132, 199, 0.16), rgba(124, 58, 237, 0.16));
+            color: #0284c7;
+            border-color: rgba(2, 132, 199, 0.45);
+        }
+        html[data-theme="light"] .hud-status-pill {
+            background: linear-gradient(90deg, rgba(2, 132, 199, 0.14), rgba(124, 58, 237, 0.12));
+            border-color: rgba(2, 132, 199, 0.45);
+            color: #0284c7;
+            font-weight: 700;
+        }
+        html[data-theme="light"] .hud-chip-cyan {
+            background: rgba(2, 132, 199, 0.15);
+            color: #0284c7;
+            border-color: rgba(2, 132, 199, 0.45);
+            font-weight: 600;
+        }
+        html[data-theme="light"] .hud-chip-blue {
+            background: rgba(37, 99, 235, 0.15);
+            color: #2563eb;
+            border-color: rgba(37, 99, 235, 0.42);
+            font-weight: 600;
+        }
+        html[data-theme="light"] .hud-chip-purple {
+            background: rgba(124, 58, 237, 0.15);
+            color: #7c3aed;
+            border-color: rgba(124, 58, 237, 0.42);
+            font-weight: 600;
+        }
+        html[data-theme="light"] .hud-chip-rose {
+            background: rgba(225, 29, 72, 0.14);
+            color: #e11d48;
+            border-color: rgba(225, 29, 72, 0.42);
+            font-weight: 600;
+        }
+        /* Iconos de tarjetas con saturación profunda en Modo Claro */
+        html[data-theme="light"] .icon-web {
+            background: rgba(2, 132, 199, 0.16);
+            color: #0284c7;
+            border-color: rgba(2, 132, 199, 0.48);
+        }
+        html[data-theme="light"] .icon-wa {
+            background: rgba(5, 150, 105, 0.15);
+            color: #059669;
+            border-color: rgba(5, 150, 105, 0.45);
+        }
+        html[data-theme="light"] .icon-ig {
+            background: rgba(225, 29, 72, 0.15);
+            color: #e11d48;
+            border-color: rgba(225, 29, 72, 0.45);
+        }
+        html[data-theme="light"] .icon-li {
+            background: rgba(37, 99, 235, 0.15);
+            color: #2563eb;
+            border-color: rgba(37, 99, 235, 0.45);
+        }
+        html[data-theme="light"] .x-icon-box {
+            background: rgba(11, 18, 36, 0.10);
+            color: #0b1224;
+            border-color: rgba(11, 18, 36, 0.30);
+        }
+        html[data-theme="light"] .icon-tt {
+            background: rgba(225, 29, 72, 0.15);
+            color: #e11d48;
+            border-color: rgba(225, 29, 72, 0.45);
+        }
+        html[data-theme="light"] .icon-dc {
+            background: rgba(124, 58, 237, 0.16);
+            color: #7c3aed;
+            border-color: rgba(124, 58, 237, 0.45);
+        }
+        html[data-theme="light"] .icon-yt {
+            background: rgba(220, 38, 38, 0.15);
+            color: #dc2626;
+            border-color: rgba(220, 38, 38, 0.45);
+        }
+        html[data-theme="light"] .icon-fb {
+            background: rgba(37, 99, 235, 0.16);
+            color: #2563eb;
+            border-color: rgba(37, 99, 235, 0.45);
+        }
+        html[data-theme="light"] .icon-mail {
+            background: rgba(225, 29, 72, 0.15);
+            color: #e11d48;
+            border-color: rgba(225, 29, 72, 0.45);
         }
     </style>
 </head>
@@ -198,13 +424,13 @@
     </div>
 
     <!-- Lienzo Interactivo de Malla Cuántica / Circuitos -->
-    <canvas id="quantumCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-85"></canvas>
+    <canvas id="quantumCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-90"></canvas>
 
     <!-- Notificación Toast Flotante -->
     <div id="toast" class="fixed bottom-5 right-6 left-4 sm:left-auto z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="command-panel px-4 py-3 rounded-2xl border border-cyan-400/50 flex items-center gap-3 shadow-2xl max-w-sm ml-auto">
+        <div class="command-panel px-4 py-3 rounded-2xl border border-cyan-400/60 flex items-center gap-3 shadow-2xl max-w-sm ml-auto">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
-            <span id="toastText" class="font-mono text-xs text-white font-medium">Acción completada</span>
+            <span id="toastText" class="font-mono text-xs hud-text-main text-white font-semibold">Acción completada</span>
         </div>
     </div>
 
@@ -213,30 +439,52 @@
         <div class="command-panel rounded-[26px] sm:rounded-[34px] p-4 sm:p-7 lg:p-9 relative overflow-hidden">
 
             <!-- Esquinas HUD Luminosas -->
-            <div class="absolute top-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-t-2 border-l-2 border-[#00F5D4]/80 rounded-tl-[26px] sm:rounded-tl-[34px] pointer-events-none"></div>
-            <div class="absolute top-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-t-2 border-r-2 border-[#9B5DE5]/80 rounded-tr-[26px] sm:rounded-tr-[34px] pointer-events-none"></div>
-            <div class="absolute bottom-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-b-2 border-l-2 border-[#3B82F6]/80 rounded-bl-[26px] sm:rounded-bl-[34px] pointer-events-none"></div>
-            <div class="absolute bottom-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-b-2 border-r-2 border-[#F43F5E]/80 rounded-br-[26px] sm:rounded-br-[34px] pointer-events-none"></div>
+            <div class="absolute top-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-t-2 border-l-2 border-[#00F5D4] rounded-tl-[26px] sm:rounded-tl-[34px] pointer-events-none"></div>
+            <div class="absolute top-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-t-2 border-r-2 border-[#9B5DE5] rounded-tr-[26px] sm:rounded-tr-[34px] pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-b-2 border-l-2 border-[#3B82F6] rounded-bl-[26px] sm:rounded-bl-[34px] pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-b-2 border-r-2 border-[#FF2A5F] rounded-br-[26px] sm:rounded-br-[34px] pointer-events-none"></div>
 
-            <!-- Barra Superior de Estado y Acciones Rápidas -->
-            <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 sm:pb-5 border-b border-white/10">
+            <!-- Barra Superior de Estado, Selector de Tema (Oscuro / Claro / Sistema) y Acciones Rápidas -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 sm:pb-5 border-b border-white/10 hud-divider">
                 <div class="flex items-center gap-2.5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-cyan-400/30 font-mono text-[10px] sm:text-[11px] text-cyan-300">
+                    <div class="hud-status-pill inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-cyan-400/35 font-mono text-[10px] sm:text-[11px] text-cyan-300">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>NEURAL LINK // ONLINE</span>
+                        <span>NEURAL LINK HUB // ONLINE</span>
                     </div>
-                    <span class="hidden lg:inline-block font-mono text-[11px] text-slate-400">10 NODES ACTIVE • GITHUB PAGES</span>
+                    <span class="hidden xl:inline-block font-mono text-[11px] text-slate-400 hud-text-muted">10 NODES ACTIVE • GITHUB PAGES</span>
                 </div>
 
-                <div class="flex items-center gap-2 ml-auto">
-                    <button onclick="openQrModal()" class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Ver código QR para escanear en persona">
-                        <i data-lucide="qr-code" class="w-3.5 h-3.5 text-purple-400"></i>
+                <div class="flex flex-wrap items-center gap-2 ml-auto">
+                    <!-- Selector HUD de Tema: Oscuro, Claro, Predeterminado del Sistema -->
+                    <div role="group" aria-label="Selector de tema visual" class="hud-btn inline-flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-[10px] sm:text-[11px]">
+                        <button type="button" onclick="setThemePreference('dark')" data-theme-btn="dark"
+                            class="theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
+                            title="Modo Oscuro">
+                            <i data-lucide="moon" class="w-3 h-3 text-cyan-400"></i>
+                            <span>Oscuro</span>
+                        </button>
+                        <button type="button" onclick="setThemePreference('light')" data-theme-btn="light"
+                            class="theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
+                            title="Modo Claro">
+                            <i data-lucide="sun" class="w-3 h-3 text-rose-500"></i>
+                            <span>Claro</span>
+                        </button>
+                        <button type="button" onclick="setThemePreference('system')" data-theme-btn="system"
+                            class="theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
+                            title="Predeterminado del sistema">
+                            <i data-lucide="monitor" class="w-3 h-3 text-purple-500"></i>
+                            <span>Sistema</span>
+                        </button>
+                    </div>
+
+                    <button onclick="openQrModal()" class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Ver código QR para escanear en persona">
+                        <i data-lucide="qr-code" class="w-3.5 h-3.5 text-purple-500"></i>
                         <span>QR</span>
                     </button>
 
-                    <button onclick="shareHub()" class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Compartir enlace del Hub">
-                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-                        <span>Compartir</span>
+                    <button onclick="shareHub()" class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Compartir enlace del Hub">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-cyan-500"></i>
+                        <span class="hidden sm:inline">Compartir</span>
                     </button>
                 </div>
             </div>
@@ -245,20 +493,20 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-5 sm:pt-7 items-start">
 
                 <!-- PANEL IZQUIERDO (4 Columnas en Escritorio, Sticky): Identidad + Filtros + Buscador -->
-                <aside class="lg:col-span-4 lg:sticky lg:top-8 space-y-4 sm:space-y-5 lg:p-5 lg:rounded-2xl lg:bg-white/[0.02] lg:border lg:border-white/10">
+                <aside class="aside-deck lg:col-span-4 lg:sticky lg:top-8 space-y-4 sm:space-y-5 lg:p-5 lg:rounded-2xl lg:border">
                     <div class="flex flex-col md:flex-row lg:flex-col items-center lg:items-start text-center md:text-left lg:text-left gap-4">
-                        <!-- Avatar Circular con Aro Neón Giratorio -->
+                        <!-- Avatar Circular con Aro Neón Giratorio y Núcleo Adaptable -->
                         <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                            <div class="absolute inset-0 rounded-full neon-avatar-ring animate-spin-slow blur-[3px] opacity-85"></div>
+                            <div class="absolute inset-0 rounded-full neon-avatar-ring animate-spin-slow blur-[3px] opacity-90"></div>
                             <div class="relative w-full h-full rounded-full p-[3px] neon-avatar-ring">
-                                <div class="w-full h-full rounded-full bg-[#060a18] flex flex-col items-center justify-center relative overflow-hidden border border-white/10">
-                                    <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/10 via-purple-500/10 to-rose-500/15"></div>
-                                    <span class="font-display font-black text-xl sm:text-2xl tracking-wider text-white relative z-10">AC</span>
-                                    <span class="font-mono text-[10px] tracking-[0.2em] text-cyan-300 font-bold relative z-10 mt-0.5">// LanZ</span>
+                                <div class="avatar-core w-full h-full rounded-full flex flex-col items-center justify-center relative overflow-hidden border border-white/15">
+                                    <div class="avatar-core-overlay absolute inset-0"></div>
+                                    <span class="avatar-initials font-display font-black text-xl sm:text-2xl tracking-wider relative z-10">AC</span>
+                                    <span class="avatar-handle font-mono text-[10px] tracking-[0.2em] font-bold relative z-10 mt-0.5">// LanZ</span>
                                 </div>
                             </div>
-                            <div class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#070b1a] border border-cyan-400/60 flex items-center justify-center shadow-lg shadow-cyan-500/25" title="Systems & Cloud Engineer">
-                                <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i>
+                            <div class="avatar-badge absolute -bottom-1 -right-1 w-8 h-8 rounded-full border border-cyan-500/60 flex items-center justify-center shadow-lg shadow-cyan-500/25" title="Systems & Cloud Engineer">
+                                <i data-lucide="terminal" class="w-4 h-4 text-cyan-500"></i>
                             </div>
                         </div>
 
@@ -267,10 +515,10 @@
                             <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
                                 <span class="title-gradient">Alan Castro Carpio | LanZ</span>
                             </h1>
-                            <p class="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed">
-                                Ingeniero en Sistemas Computacionales • <span class="text-cyan-300">Cyber Vault</span> & <span class="text-purple-300">Cloud AWS</span>
+                            <p class="text-xs sm:text-sm text-slate-300 hud-text-sub font-medium leading-relaxed">
+                                Ingeniero en Sistemas Computacionales • <span class="text-cyan-500 font-bold">Cyber Vault</span> & <span class="text-purple-500 font-bold">Cloud AWS</span>
                             </p>
-                            <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 pt-0.5">
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 hud-text-muted pt-0.5">
                                 <span>🇲🇽</span>
                                 <span>Ciudad de México</span>
                             </div>
@@ -279,31 +527,31 @@
 
                     <!-- Chips Técnicos -->
                     <div class="flex flex-wrap justify-center md:justify-start gap-1.5 font-mono text-[10px]">
-                        <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30 text-cyan-300">Cyber Resilience</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-400/30 text-blue-300">AWS Certified</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-400/30 text-purple-300">Linux & Infra</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-400/30 text-rose-300">LanZ Gaming</span>
+                        <span class="hud-chip-cyan px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30 text-cyan-300">Cyber Resilience</span>
+                        <span class="hud-chip-blue px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-400/30 text-blue-300">AWS Certified</span>
+                        <span class="hud-chip-purple px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-400/30 text-purple-300">Linux & Infra</span>
+                        <span class="hud-chip-rose px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-400/30 text-rose-300">LanZ Gaming</span>
                     </div>
 
                     <!-- Buscador en Vivo y Filtros por Categoría -->
-                    <div class="space-y-3 pt-3 border-t border-white/10">
+                    <div class="space-y-3 pt-3 border-t border-white/10 hud-divider">
                         <div class="relative">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <input id="searchInput" type="text" oninput="renderLinks()" placeholder="Buscar red o usuario (ej. Discord, AWS, LanZ)..."
-                                class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#050811] border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-500 font-mono transition">
+                                class="hud-input w-full pl-9 pr-3 py-2 rounded-xl bg-[#050811] border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-500 font-mono transition">
                         </div>
 
                         <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 font-mono text-[11px]" id="filterButtons">
                             <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 transition">
                                 Todos (10)
                             </button>
-                            <button onclick="setFilter('pro')" data-filter="pro" class="filter-pill px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-blue-400/40 transition">
+                            <button onclick="setFilter('pro')" data-filter="pro" class="filter-pill hud-btn px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-blue-400/40 transition">
                                 Profesional
                             </button>
-                            <button onclick="setFilter('social')" data-filter="social" class="filter-pill px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-pink-400/40 transition">
+                            <button onclick="setFilter('social')" data-filter="social" class="filter-pill hud-btn px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-pink-400/40 transition">
                                 Social & Gaming
                             </button>
-                            <button onclick="setFilter('direct')" data-filter="direct" class="filter-pill px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-rose-400/40 transition">
+                            <button onclick="setFilter('direct')" data-filter="direct" class="filter-pill hud-btn px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-rose-400/40 transition">
                                 Contacto Directo
                             </button>
                         </div>
@@ -317,9 +565,9 @@
             </div>
 
             <!-- Pie de Página del Hub -->
-            <footer class="mt-7 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left font-mono text-[10px] sm:text-[11px] text-slate-400">
-                <span>SELF-HOSTED ON <strong class="text-cyan-400 font-semibold">GITHUB PAGES</strong> • ZERO THIRD-PARTY DEPENDENCY</span>
-                <span class="text-slate-500">© 2026 Alan Castro Carpio | LanZ</span>
+            <footer class="mt-7 pt-4 border-t border-white/10 hud-divider flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left font-mono text-[10px] sm:text-[11px] text-slate-400 hud-text-muted">
+                <span>SELF-HOSTED ON <strong class="text-cyan-500 font-bold">GITHUB PAGES</strong> • ZERO THIRD-PARTY DEPENDENCY</span>
+                <span class="text-slate-500 hud-text-muted">© 2026 Alan Castro Carpio | LanZ</span>
             </footer>
         </div>
     </main>
@@ -327,19 +575,19 @@
     <!-- Modal de Código QR Generado en Canvas (100% Offline / Sin APIs externas) -->
     <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div class="command-panel max-w-xs w-full rounded-3xl p-6 border border-purple-400/50 text-center space-y-4 relative shadow-[0_0_50px_rgba(155,93,229,0.3)]">
-            <button onclick="closeQrModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition" aria-label="Cerrar modal QR">
+            <button onclick="closeQrModal()" class="hud-btn absolute top-3.5 right-3.5 w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition" aria-label="Cerrar modal QR">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
 
             <div class="space-y-1">
-                <span class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">NEURAL LINK QR</span>
-                <h2 class="font-display text-base font-bold text-white">Alan Castro Carpio | LanZ</h2>
-                <p class="text-xs text-slate-400">Escanea con cualquier cámara para abrir</p>
+                <span class="font-mono text-[10px] uppercase tracking-widest text-cyan-500 font-bold">NEURAL LINK QR</span>
+                <h2 class="font-display text-base font-bold hud-text-main text-white">Alan Castro Carpio | LanZ</h2>
+                <p class="text-xs text-slate-400 hud-text-muted">Escanea con cualquier cámara para abrir</p>
             </div>
 
             <!-- Selector rápido entre Link Hub y Portafolio -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-[11px]">
-                <button id="qrModeHub" onclick="setQrTarget('hub')" class="py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 font-semibold transition">
+            <div class="hud-btn grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-[11px]">
+                <button id="qrModeHub" onclick="setQrTarget('hub')" class="py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-400/50 font-semibold transition">
                     Link Hub
                 </button>
                 <button id="qrModePortfolio" onclick="setQrTarget('portfolio')" class="py-1.5 px-2 rounded-lg text-slate-300 hover:text-white border border-transparent transition">
@@ -351,16 +599,16 @@
                 <canvas id="qrCanvas" width="220" height="220" class="block"></canvas>
             </div>
 
-            <p id="qrUrlText" class="font-mono text-[10px] text-slate-400 break-all px-2"></p>
+            <p id="qrUrlText" class="font-mono text-[10px] text-slate-400 hud-text-muted break-all px-2"></p>
 
             <div class="grid grid-cols-2 gap-2">
-                <button onclick="downloadQrPng()" class="py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-purple-500/25 border border-white/15 hover:border-purple-400/50 font-mono text-[11px] font-bold text-white transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-purple-300"></i>
+                <button onclick="downloadQrPng()" class="hud-btn py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-purple-500/25 border border-white/15 hover:border-purple-400/50 font-mono text-[11px] font-bold text-white transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-purple-500"></i>
                     <span>Descargar PNG</span>
                 </button>
 
-                <button onclick="copyCurrentQrUrl()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-rose-500/25 hover:from-cyan-500/35 hover:to-rose-500/35 border border-cyan-400/50 font-mono text-[11px] font-bold text-white transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-300"></i>
+                <button onclick="copyCurrentQrUrl()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-rose-500/25 hover:from-cyan-500/35 hover:to-rose-500/35 border border-cyan-400/50 font-mono text-[11px] font-bold hud-text-main text-white transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-500"></i>
                     <span>Copiar URL</span>
                 </button>
             </div>
@@ -368,6 +616,70 @@
     </div>
 
     <script>
+        /* ==========================================================================
+           GESTIÓN DE TEMA VISUAL: OSCURO / CLARO / PREDETERMINADO DEL SISTEMA
+           ========================================================================== */
+        const THEME_STORAGE_KEY = 'lanz_hub_theme_pref';
+        const systemDarkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function resolveTheme(pref) {
+            if (pref === 'system') {
+                return (systemDarkMedia && systemDarkMedia.matches) ? 'dark' : 'light';
+            }
+            return pref === 'light' ? 'light' : 'dark';
+        }
+
+        function updateThemeButtonsUI(pref, resolved) {
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const mode = btn.getAttribute('data-theme-btn');
+                const isActive = mode === pref;
+                if (isActive) {
+                    if (resolved === 'light') {
+                        btn.className = 'theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition bg-gradient-to-r from-sky-500/25 via-purple-500/20 to-rose-500/25 text-slate-900 border border-sky-500/70 font-bold shadow-sm';
+                    } else {
+                        btn.className = 'theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-pink-500/25 text-white border border-cyan-400/60 font-bold shadow-sm';
+                    }
+                } else {
+                    btn.className = 'theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition hud-text-muted text-slate-400 hover:text-cyan-500 border border-transparent';
+                }
+            });
+        }
+
+        function applyTheme(pref, announce = false) {
+            const resolved = resolveTheme(pref);
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.documentElement.setAttribute('data-theme-pref', pref);
+            localStorage.setItem(THEME_STORAGE_KEY, pref);
+            updateThemeButtonsUI(pref, resolved);
+
+            if (announce) {
+                const labels = {
+                    dark: 'Tema Oscuro activado',
+                    light: 'Tema Claro Cyber-Contrast activado',
+                    system: `Tema del Sistema (${resolved === 'dark' ? 'Oscuro' : 'Claro'})`
+                };
+                showToast(labels[pref] || 'Tema actualizado');
+            }
+        }
+
+        function setThemePreference(pref) {
+            applyTheme(pref, true);
+        }
+
+        if (systemDarkMedia) {
+            const onSystemThemeChange = () => {
+                const currentPref = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+                if (currentPref === 'system') {
+                    applyTheme('system', false);
+                }
+            };
+            if (systemDarkMedia.addEventListener) {
+                systemDarkMedia.addEventListener('change', onSystemThemeChange);
+            } else if (systemDarkMedia.addListener) {
+                systemDarkMedia.addListener(onSystemThemeChange);
+            }
+        }
+
         /* ==========================================================================
            0. CONTROLADOR DE SCROLLBAR NEÓN PERMANENTE (MOUSE + TOUCH + SINCRONIZACIÓN)
            ========================================================================== */
@@ -412,7 +724,6 @@
                 });
             }
 
-            // Clic directo en el riel
             rail.addEventListener('pointerdown', (e) => {
                 if (e.target === thumb) {
                     isDragging = true;
@@ -425,7 +736,6 @@
                 }
             });
 
-            // Arrastre continuo (Mouse y Touch unificados con Pointer Events)
             thumb.addEventListener('pointermove', (e) => {
                 if (!isDragging) return;
                 const railHeight = rail.clientHeight;
@@ -455,7 +765,6 @@
             window.addEventListener('scroll', updateThumb, { passive: true });
             window.addEventListener('resize', updateThumb, { passive: true });
 
-            // Observador de cambios de tamaño en el DOM (cuando se filtran tarjetas)
             if (window.ResizeObserver) {
                 const ro = new ResizeObserver(updateThumb);
                 ro.observe(document.body);
@@ -466,7 +775,7 @@
         })();
 
         /* ==========================================================================
-           1. MALLA CUÁNTICA INTERACTIVA EN CANVAS (REACCIONA A MOUSE Y TOUCH)
+           1. MALLA CUÁNTICA INTERACTIVA EN CANVAS (PALETA ADAPTATIVA OSCURA / CLARA)
            ========================================================================== */
         (function initQuantumCanvas() {
             const canvas = document.getElementById('quantumCanvas');
@@ -475,7 +784,8 @@
             let height = 0;
             let particles = [];
             let ripples = [];
-            const colors = ['#00F5D4', '#3B82F6', '#9B5DE5', '#EC4899', '#F43F5E'];
+            const darkColors = ['#00F5D4', '#3B82F6', '#9B5DE5', '#FF2A5F', '#FF1E56'];
+            const lightColors = ['#0284c7', '#2563eb', '#7c3aed', '#e11d48', '#db2777'];
             const pointer = { x: -9999, y: -9999, active: false };
 
             function resize() {
@@ -493,8 +803,8 @@
                         y: Math.random() * height,
                         vx: (Math.random() - 0.5) * 0.45,
                         vy: (Math.random() - 0.5) * 0.45,
-                        size: 1.5 + Math.random() * 1.8,
-                        color: colors[i % colors.length]
+                        size: 1.6 + Math.random() * 1.8,
+                        colorIdx: i % 5
                     });
                 }
             }
@@ -514,8 +824,8 @@
                         x: pointer.x,
                         y: pointer.y,
                         radius: 6,
-                        alpha: 0.55,
-                        color: colors[Math.floor(Math.random() * colors.length)]
+                        alpha: 0.6,
+                        colorIdx: Math.floor(Math.random() * 5)
                     });
                 }
             }, { passive: true });
@@ -524,8 +834,8 @@
                     x: e.clientX,
                     y: e.clientY,
                     radius: 6,
-                    alpha: 0.5,
-                    color: colors[Math.floor(Math.random() * colors.length)]
+                    alpha: 0.55,
+                    colorIdx: Math.floor(Math.random() * 5)
                 });
             });
 
@@ -533,9 +843,14 @@
 
             function render() {
                 ctx.clearRect(0, 0, width, height);
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                const palette = isLight ? lightColors : darkColors;
+                const lineAlphaFactor = isLight ? 0.36 : 0.24;
+                const dotAlpha = isLight ? 0.92 : 0.78;
 
                 for (let i = 0; i < particles.length; i++) {
                     const p = particles[i];
+                    const pColor = palette[p.colorIdx];
                     p.x += p.vx;
                     p.y += p.vy;
 
@@ -559,17 +874,17 @@
                             ctx.beginPath();
                             ctx.moveTo(p.x, p.y);
                             ctx.lineTo(q.x, q.y);
-                            ctx.strokeStyle = p.color;
-                            ctx.globalAlpha = (1 - dist / 135) * 0.24;
-                            ctx.lineWidth = 0.9;
+                            ctx.strokeStyle = pColor;
+                            ctx.globalAlpha = (1 - dist / 135) * lineAlphaFactor;
+                            ctx.lineWidth = isLight ? 1.05 : 0.9;
                             ctx.stroke();
                         }
                     }
 
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color;
-                    ctx.globalAlpha = 0.78;
+                    ctx.fillStyle = pColor;
+                    ctx.globalAlpha = dotAlpha;
                     ctx.fill();
                 }
 
@@ -583,9 +898,9 @@
                     }
                     ctx.beginPath();
                     ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
-                    ctx.strokeStyle = rp.color;
+                    ctx.strokeStyle = palette[rp.colorIdx];
                     ctx.globalAlpha = rp.alpha;
-                    ctx.lineWidth = 1.5;
+                    ctx.lineWidth = 1.6;
                     ctx.stroke();
                 }
 
@@ -610,7 +925,7 @@
                 copyText: 'https://alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio/',
                 copyMessage: 'URL de Página Web oficial copiada',
                 hoverBorder: 'hover:border-cyan-400',
-                iconStyle: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
+                iconStyle: 'icon-web bg-cyan-500/20 text-cyan-400 border-cyan-400/40',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
             },
             {
@@ -624,7 +939,7 @@
                 copyText: '5640028880',
                 copyMessage: 'Número de WhatsApp 56 4002 8880 copiado',
                 hoverBorder: 'hover:border-emerald-400/70 hover:shadow-[0_0_24px_rgba(16,185,129,0.22)]',
-                iconStyle: 'bg-emerald-500/15 text-emerald-400 border-emerald-400/35',
+                iconStyle: 'icon-wa bg-emerald-500/15 text-emerald-400 border-emerald-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.923 9.923 0 0 0 4.847 1.26h.004c5.515 0 9.969-4.454 9.969-9.969A9.93 9.93 0 0 0 19.08 4.92 9.903 9.903 0 0 0 12.031 2zm5.815 14.236c-.246.691-1.434 1.322-1.992 1.404-.51.076-1.156.108-1.865-.117-.43-.137-.982-.32-1.69-.626-2.974-1.284-4.916-4.277-5.064-4.474-.148-.197-1.209-1.609-1.209-3.069 0-1.46.765-2.178 1.037-2.474.272-.296.593-.37.791-.37.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.84 2.049.914 2.197.074.148.123.321.025.518-.099.198-.148.321-.296.494-.149.173-.312.386-.445.518-.148.148-.303.309-.13.605.173.296.768 1.267 1.649 2.052 1.133 1.01 2.088 1.323 2.384 1.471.296.148.469.124.642-.074.173-.197.741-.864.938-1.16.198-.296.395-.247.667-.148.272.099 1.728.815 2.025.963.296.148.494.222.568.346.074.123.074.716-.173 1.407z"/></svg>`
             },
             {
@@ -637,8 +952,8 @@
                 url: 'https://www.instagram.com/carpio_lanz/',
                 copyText: '@carpio_lanz',
                 copyMessage: 'Usuario de Instagram @carpio_lanz copiado',
-                hoverBorder: 'hover:border-pink-500/70 hover:shadow-[0_0_24px_rgba(236,72,153,0.22)]',
-                iconStyle: 'bg-pink-500/15 text-pink-400 border-pink-400/35',
+                hoverBorder: 'hover:border-pink-500/70 hover:shadow-[0_0_24px_rgba(255,42,95,0.22)]',
+                iconStyle: 'icon-ig bg-pink-500/15 text-pink-400 border-pink-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
             },
             {
@@ -652,7 +967,7 @@
                 copyText: 'https://www.linkedin.com/in/alan-castro-carpio-15a11a27b',
                 copyMessage: 'Enlace de LinkedIn copiado',
                 hoverBorder: 'hover:border-blue-400/70 hover:shadow-[0_0_24px_rgba(59,130,246,0.22)]',
-                iconStyle: 'bg-blue-500/15 text-blue-400 border-blue-400/35',
+                iconStyle: 'icon-li bg-blue-500/15 text-blue-400 border-blue-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`
             },
             {
@@ -666,7 +981,7 @@
                 copyText: '@Carpio_LanZ1604',
                 copyMessage: 'Usuario de X @Carpio_LanZ1604 copiado',
                 hoverBorder: 'hover:border-cyan-400/70 hover:shadow-[0_0_24px_rgba(0,245,212,0.18)]',
-                iconStyle: 'bg-slate-500/20 text-white border-white/25',
+                iconStyle: 'x-icon-box bg-slate-500/20 text-white border-white/25',
                 iconSvg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
             },
             {
@@ -679,8 +994,8 @@
                 url: 'https://www.tiktok.com/@lanz1604',
                 copyText: '@lanz1604',
                 copyMessage: 'Usuario de TikTok @lanz1604 copiado',
-                hoverBorder: 'hover:border-rose-500/70 hover:shadow-[0_0_24px_rgba(244,63,94,0.22)]',
-                iconStyle: 'bg-rose-500/15 text-rose-400 border-rose-400/35',
+                hoverBorder: 'hover:border-rose-500/70 hover:shadow-[0_0_24px_rgba(255,42,95,0.22)]',
+                iconStyle: 'icon-tt bg-rose-500/15 text-rose-400 border-rose-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
             },
             {
@@ -695,7 +1010,7 @@
                 copyText: 'lanz_1604',
                 copyMessage: 'Usuario de Discord copiado: lanz_1604',
                 hoverBorder: 'hover:border-purple-400/70 hover:shadow-[0_0_24px_rgba(155,93,229,0.24)]',
-                iconStyle: 'bg-purple-500/15 text-purple-400 border-purple-400/35',
+                iconStyle: 'icon-dc bg-purple-500/15 text-purple-400 border-purple-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`
             },
             {
@@ -709,7 +1024,7 @@
                 copyText: '@lanz9691',
                 copyMessage: 'Canal de YouTube @lanz9691 copiado',
                 hoverBorder: 'hover:border-red-500/70 hover:shadow-[0_0_24px_rgba(239,68,68,0.24)]',
-                iconStyle: 'bg-red-500/15 text-red-400 border-red-400/35',
+                iconStyle: 'icon-yt bg-red-500/15 text-red-400 border-red-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
             },
             {
@@ -723,7 +1038,7 @@
                 copyText: 'Carpio Lanz',
                 copyMessage: 'Perfil de Facebook "Carpio Lanz" copiado',
                 hoverBorder: 'hover:border-blue-500/70 hover:shadow-[0_0_24px_rgba(59,130,246,0.22)]',
-                iconStyle: 'bg-blue-600/20 text-blue-400 border-blue-400/35',
+                iconStyle: 'icon-fb bg-blue-600/20 text-blue-400 border-blue-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>`
             },
             {
@@ -736,8 +1051,8 @@
                 url: 'mailto:alancarpio496@gmail.com',
                 copyText: 'alancarpio496@gmail.com',
                 copyMessage: 'Correo alancarpio496@gmail.com copiado',
-                hoverBorder: 'hover:border-rose-400/70 hover:shadow-[0_0_24px_rgba(244,63,94,0.22)]',
-                iconStyle: 'bg-rose-500/15 text-rose-400 border-rose-400/35',
+                hoverBorder: 'hover:border-rose-400/70 hover:shadow-[0_0_24px_rgba(255,42,95,0.22)]',
+                iconStyle: 'icon-mail bg-rose-500/15 text-rose-400 border-rose-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
             }
         ];
@@ -748,9 +1063,9 @@
             activeFilter = category;
             document.querySelectorAll('.filter-pill').forEach(btn => {
                 if (btn.dataset.filter === category) {
-                    btn.className = 'filter-pill px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 transition';
+                    btn.className = 'filter-pill px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-500 border border-cyan-500/60 font-bold transition';
                 } else {
-                    btn.className = 'filter-pill px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-white/30 transition';
+                    btn.className = 'filter-pill hud-btn px-2.5 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 border border-white/10 hover:border-white/30 transition';
                 }
             });
             renderLinks();
@@ -772,8 +1087,8 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="md:col-span-2 rounded-2xl p-8 bg-white/[0.02] border border-white/10 text-center space-y-1.5">
-                        <p class="text-sm font-semibold text-slate-200">Sin resultados para "${query}"</p>
-                        <p class="font-mono text-xs text-slate-400">Intenta con otro término o selecciona "Todos (10)".</p>
+                        <p class="text-sm font-semibold hud-text-main text-slate-200">Sin resultados para "${query}"</p>
+                        <p class="font-mono text-xs text-slate-400 hud-text-muted">Intenta con otro término o selecciona "Todos (10)".</p>
                     </div>
                 `;
                 if (window._syncNeonScrollbar) window._syncNeonScrollbar();
@@ -802,16 +1117,16 @@
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-bold text-sm sm:text-[15px] text-white group-hover:text-cyan-300 transition truncate">
+                                    <span class="font-bold text-sm sm:text-[15px] hud-text-main text-white group-hover:text-cyan-500 transition truncate">
                                         ${item.title}
                                     </span>
                                     ${item.badge ? `
-                                        <span class="px-2 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-wider bg-white/10 text-cyan-300 border border-cyan-400/30 shrink-0">
+                                        <span class="hud-badge px-2 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-wider bg-white/10 text-cyan-300 border border-cyan-400/30 shrink-0">
                                             ${item.badge}
                                         </span>
                                     ` : ''}
                                 </div>
-                                <p class="font-mono text-xs text-slate-400 group-hover:text-slate-300 transition truncate mt-0.5">
+                                <p class="font-mono text-xs text-slate-400 hud-text-muted group-hover:text-cyan-500 transition truncate mt-0.5">
                                     ${item.subtitle}
                                 </p>
                             </div>
@@ -819,7 +1134,7 @@
 
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button onclick="copyValue('${item.copyText}', '${item.copyMessage}')"
-                                    class="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/15 border border-white/10 text-slate-400 hover:text-cyan-300 flex items-center justify-center transition"
+                                    class="hud-btn w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/15 border border-white/10 text-slate-400 hover:text-cyan-500 flex items-center justify-center transition"
                                     title="Copiar ${item.title}">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -830,7 +1145,7 @@
                                target="_blank"
                                rel="noopener noreferrer"
                                ${clickAttr}
-                               class="w-8 h-8 rounded-lg bg-white/[0.04] group-hover:bg-cyan-500/20 border border-white/10 group-hover:border-cyan-400/40 text-slate-300 group-hover:text-white flex items-center justify-center transition"
+                               class="hud-btn w-8 h-8 rounded-lg bg-white/[0.04] group-hover:bg-cyan-500/20 border border-white/10 group-hover:border-cyan-400/40 text-slate-300 group-hover:text-cyan-500 flex items-center justify-center transition"
                                aria-label="Abrir ${item.title}">
                                 <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
@@ -911,9 +1226,7 @@
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
-            document.getElementById('toastMsg')
-                ? (document.getElementById('toastMsg').textContent = msg)
-                : (document.getElementById('toastText').textContent = msg);
+            document.getElementById('toastText').textContent = msg;
             toast.classList.remove('translate-y-24', 'opacity-0');
             clearTimeout(window._toastTimeout);
             window._toastTimeout = setTimeout(() => {
@@ -936,7 +1249,6 @@
                 : 'https://alancopilot.github.io/LinkHub-AlanCastroCarpio/';
         }
 
-        // Implementación autocontenida de respaldo (Byte mode, Nivel L/M) por si el CDN no está disponible offline
         const InlineQrEncoder = (function () {
             const EXP = new Uint8Array(512);
             const LOG = new Uint8Array(256);
@@ -983,7 +1295,6 @@
                 return rem;
             }
 
-            // Capacidades Nivel L para versiones 1 a 10: [version, totalCodewords, ecCodewordsPerBlock, numBlocks, alignPos[]]
             const VERSIONS = [
                 null,
                 [1, 26, 7, 1, []],
@@ -1015,7 +1326,6 @@
                 const dataCap = totalCw - ecCw * blocks;
                 const size = ver * 4 + 17;
 
-                // Construir flujo de bits (Modo Byte 0100)
                 const bits = [];
                 const pushBits = (val, len) => {
                     for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
@@ -1040,7 +1350,6 @@
                     dataCw[i] = val;
                 }
 
-                // Dividir bloques e intercalar
                 const shortBlocks = blocks - (dataCap % blocks);
                 const shortLen = Math.floor(dataCap / blocks);
                 const dataBlocks = [];
@@ -1091,7 +1400,6 @@
                 drawFinder(0, size - 7);
                 drawFinder(size - 7, 0);
 
-                // Patrones de alineación
                 for (let i = 0; i < alignPos.length; i++) {
                     for (let j = 0; j < alignPos.length; j++) {
                         if ((i === 0 && j === 0) || (i === 0 && j === alignPos.length - 1) || (i === alignPos.length - 1 && j === 0)) continue;
@@ -1104,14 +1412,12 @@
                     }
                 }
 
-                // Timing patterns & dark module
                 for (let i = 8; i < size - 8; i++) {
                     setFunc(6, i, i % 2 === 0);
                     setFunc(i, 6, i % 2 === 0);
                 }
                 setFunc(size - 8, 8, true);
 
-                // Reservar áreas de formato (y versión si >= 7)
                 for (let i = 0; i < 9; i++) {
                     if (i !== 6) {
                         setFunc(8, i, false);
@@ -1131,7 +1437,6 @@
                     }
                 }
 
-                // Colocar bits de datos en zigzag con máscara 0 ((r + c) % 2 === 0)
                 let bitIdx = 0;
                 const totalBits = finalCw.length * 8;
                 let upward = true;
@@ -1155,7 +1460,6 @@
                     upward = !upward;
                 }
 
-                // Información de formato: Nivel L (01) + Máscara 0 (000) -> 0x77c4 (con XOR 0x5412)
                 const fmtBits = 0x77c4;
                 for (let i = 0; i <= 5; i++) setFunc(8, i, ((fmtBits >>> i) & 1) === 1);
                 setFunc(8, 7, ((fmtBits >>> 6) & 1) === 1);
@@ -1165,7 +1469,6 @@
                 for (let i = 0; i < 8; i++) setFunc(size - 1 - i, 8, ((fmtBits >>> i) & 1) === 1);
                 for (let i = 8; i < 15; i++) setFunc(8, size - 15 + i, ((fmtBits >>> i) & 1) === 1);
 
-                // Información de versión para v7-v10
                 const VER_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
                 if (ver >= 7 && VER_BITS[ver]) {
                     const vb = VER_BITS[ver];
@@ -1209,7 +1512,7 @@
             }
 
             const count = qrModel.getModuleCount();
-            const quietModules = 3; // Zona silenciosa blanca obligatoria alrededor del QR
+            const quietModules = 3;
             const totalModules = count + quietModules * 2;
             const pixelSize = 220;
             const scale = Math.max(4, Math.floor(pixelSize / totalModules));
@@ -1220,11 +1523,9 @@
             canvas.style.width = '204px';
             canvas.style.height = '204px';
 
-            // Fondo blanco puro de alto contraste
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, finalCanvasSize, finalCanvasSize);
 
-            // Módulos oscuros nítidos sin suavizado
             ctx.fillStyle = '#070D19';
             for (let r = 0; r < count; r++) {
                 for (let c = 0; c < count; c++) {
@@ -1245,11 +1546,11 @@
             const hubBtn = document.getElementById('qrModeHub');
             const portBtn = document.getElementById('qrModePortfolio');
             if (mode === 'hub') {
-                hubBtn.className = 'py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 font-semibold transition';
-                portBtn.className = 'py-1.5 px-2 rounded-lg text-slate-300 hover:text-white border border-transparent transition';
+                hubBtn.className = 'py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-500 border border-cyan-500/60 font-bold transition';
+                portBtn.className = 'py-1.5 px-2 rounded-lg hud-text-muted text-slate-300 hover:text-cyan-500 border border-transparent transition';
             } else {
-                portBtn.className = 'py-1.5 px-2 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-400/50 font-semibold transition';
-                hubBtn.className = 'py-1.5 px-2 rounded-lg text-slate-300 hover:text-white border border-transparent transition';
+                portBtn.className = 'py-1.5 px-2 rounded-lg bg-purple-500/20 text-purple-500 border border-purple-500/60 font-bold transition';
+                hubBtn.className = 'py-1.5 px-2 rounded-lg hud-text-muted text-slate-300 hover:text-cyan-500 border border-transparent transition';
             }
             const targetUrl = getActiveQrUrl();
             document.getElementById('qrUrlText').textContent = targetUrl;
@@ -1291,6 +1592,8 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            const savedPref = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+            applyTheme(savedPref, false);
             renderLinks();
             if (window.lucide) {
                 window.lucide.createIcons();
