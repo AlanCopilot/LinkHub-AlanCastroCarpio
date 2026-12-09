@@ -15,7 +15,7 @@
     <!-- Generador QR Estándar ISO/IEC 18004 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
-    <!-- Inicialización temprana del tema para evitar parpadeos -->
+    <!-- Inicialización temprana de tema e idioma para evitar parpadeos -->
     <script>
         (function() {
             const savedPref = localStorage.getItem('lanz_hub_theme_pref') || 'dark';
@@ -23,6 +23,9 @@
             const resolved = savedPref === 'system' ? (systemDark ? 'dark' : 'light') : savedPref;
             document.documentElement.setAttribute('data-theme', resolved);
             document.documentElement.setAttribute('data-theme-pref', savedPref);
+
+            const savedLang = localStorage.getItem('lanz_hub_lang') || 'es';
+            document.documentElement.setAttribute('lang', savedLang === 'en' ? 'en' : 'es');
         })();
     </script>
 
@@ -60,6 +63,7 @@
             --panel-bg: rgba(9, 14, 32, 0.78);
             --panel-border: rgba(255, 255, 255, 0.09);
             --panel-shadow: 0 25px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            --dropdown-bg: rgba(8, 13, 30, 0.96);
             --aside-bg: rgba(255, 255, 255, 0.02);
             --card-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 16, 34, 0.94) 100%);
             --card-border: rgba(255, 255, 255, 0.08);
@@ -92,6 +96,7 @@
             --panel-bg: rgba(244, 248, 254, 0.84);
             --panel-border: rgba(37, 99, 235, 0.20);
             --panel-shadow: 0 22px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(124, 58, 237, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --dropdown-bg: rgba(246, 250, 255, 0.97);
             --aside-bg: linear-gradient(165deg, rgba(232, 240, 252, 0.92) 0%, rgba(238, 234, 252, 0.86) 100%);
             --card-bg: linear-gradient(135deg, rgba(248, 251, 255, 0.94) 0%, rgba(236, 243, 253, 0.96) 100%);
             --card-border: rgba(37, 99, 235, 0.18);
@@ -199,6 +204,19 @@
             border: 1px solid var(--panel-border);
             box-shadow: var(--panel-shadow);
             transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        /* Menú flotante de idiomas */
+        .lang-dropdown-menu {
+            background: var(--dropdown-bg);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(0, 245, 212, 0.38);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 24px rgba(155, 93, 229, 0.22);
+        }
+        html[data-theme="light"] .lang-dropdown-menu {
+            border-color: rgba(2, 132, 199, 0.38);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16), 0 0 18px rgba(124, 58, 237, 0.14);
         }
 
         .aside-deck {
@@ -436,7 +454,7 @@
 
     <!-- Contenedor Principal Panorámico y Totalmente Responsive -->
     <main class="relative z-10 w-full max-w-[540px] md:max-w-3xl lg:max-w-6xl mx-auto">
-        <div class="command-panel rounded-[26px] sm:rounded-[34px] p-4 sm:p-7 lg:p-9 relative overflow-hidden">
+        <div class="command-panel rounded-[26px] sm:rounded-[34px] p-4 sm:p-7 lg:p-9 relative overflow-visible">
 
             <!-- Esquinas HUD Luminosas -->
             <div class="absolute top-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-t-2 border-l-2 border-[#00F5D4] rounded-tl-[26px] sm:rounded-tl-[34px] pointer-events-none"></div>
@@ -444,47 +462,96 @@
             <div class="absolute bottom-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-b-2 border-l-2 border-[#3B82F6] rounded-bl-[26px] sm:rounded-bl-[34px] pointer-events-none"></div>
             <div class="absolute bottom-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-b-2 border-r-2 border-[#FF2A5F] rounded-br-[26px] sm:rounded-br-[34px] pointer-events-none"></div>
 
-            <!-- Barra Superior de Estado, Selector de Tema (Oscuro / Claro / Sistema) y Acciones Rápidas -->
-            <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 sm:pb-5 border-b border-white/10 hud-divider">
-                <div class="flex items-center gap-2.5">
+            <!-- Barra Superior de Estado y Grupo de Controles Centrados en Todos los Dispositivos -->
+            <div class="flex flex-col items-center gap-3 pb-4 sm:pb-5 border-b border-white/10 hud-divider">
+                <!-- Píldora de Estado Centrada -->
+                <div class="flex flex-wrap items-center justify-center gap-2">
                     <div class="hud-status-pill inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-cyan-400/35 font-mono text-[10px] sm:text-[11px] text-cyan-300">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>NEURAL LINK HUB // ONLINE</span>
                     </div>
-                    <span class="hidden xl:inline-block font-mono text-[11px] text-slate-400 hud-text-muted">10 NODES ACTIVE • GITHUB PAGES</span>
+                    <span id="hudNodesBadge" class="hidden sm:inline-block font-mono text-[10px] sm:text-[11px] text-slate-400 hud-text-muted">10 NODOS ACTIVOS • GITHUB PAGES</span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 ml-auto">
-                    <!-- Selector HUD de Tema: Oscuro, Claro, Predeterminado del Sistema -->
+                <!-- Grupo de Botones Centrado en Todo Momento (Idioma Desplegable + Tema + QR + Compartir) -->
+                <div class="w-full flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+
+                    <!-- 1. Botón Desplegable de Idioma (Español por defecto / English) -->
+                    <div id="langDropdownWrapper" class="relative">
+                        <button type="button"
+                                id="langDropdownBtn"
+                                onclick="toggleLangDropdown(event)"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/50 text-slate-200 hover:text-white font-mono text-[10px] sm:text-[11px] flex items-center gap-1.5 transition">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                            <span id="langBtnLabel" class="whitespace-nowrap">Idioma: <strong class="text-cyan-400 font-bold">ES</strong></span>
+                            <i id="langChevron" data-lucide="chevron-down" class="w-3 h-3 text-slate-400 transition-transform duration-200 shrink-0"></i>
+                        </button>
+
+                        <!-- Lista Flotante de Idiomas Disponibles -->
+                        <div id="langDropdownMenu"
+                             role="listbox"
+                             aria-label="Idiomas disponibles"
+                             class="lang-dropdown-menu hidden absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-48 rounded-2xl p-1.5 z-50 space-y-1">
+                            <button type="button"
+                                    role="option"
+                                    data-lang-option="es"
+                                    onclick="selectLanguage('es')"
+                                    class="lang-option w-full px-3 py-2 rounded-xl font-mono text-[11px] flex items-center justify-between gap-2 transition text-left">
+                                <span class="flex items-center gap-2">
+                                    <span class="text-sm leading-none">🇲🇽</span>
+                                    <span>Español (ES)</span>
+                                </span>
+                                <i data-lucide="check" class="lang-check w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                            </button>
+
+                            <button type="button"
+                                    role="option"
+                                    data-lang-option="en"
+                                    onclick="selectLanguage('en')"
+                                    class="lang-option w-full px-3 py-2 rounded-xl font-mono text-[11px] flex items-center justify-between gap-2 transition text-left">
+                                <span class="flex items-center gap-2">
+                                    <span class="text-sm leading-none">🇺🇸</span>
+                                    <span>English (EN)</span>
+                                </span>
+                                <i data-lucide="check" class="lang-check w-3.5 h-3.5 text-cyan-400 hidden shrink-0"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Selector HUD de Tema: Oscuro, Claro, Predeterminado del Sistema -->
                     <div role="group" aria-label="Selector de tema visual" class="hud-btn inline-flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-[10px] sm:text-[11px]">
                         <button type="button" onclick="setThemePreference('dark')" data-theme-btn="dark"
                             class="theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
                             title="Modo Oscuro">
-                            <i data-lucide="moon" class="w-3 h-3 text-cyan-400"></i>
-                            <span>Oscuro</span>
+                            <i data-lucide="moon" class="w-3 h-3 text-cyan-400 shrink-0"></i>
+                            <span id="themeLabelDark">Oscuro</span>
                         </button>
                         <button type="button" onclick="setThemePreference('light')" data-theme-btn="light"
                             class="theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
                             title="Modo Claro">
-                            <i data-lucide="sun" class="w-3 h-3 text-rose-500"></i>
-                            <span>Claro</span>
+                            <i data-lucide="sun" class="w-3 h-3 text-rose-500 shrink-0"></i>
+                            <span id="themeLabelLight">Claro</span>
                         </button>
                         <button type="button" onclick="setThemePreference('system')" data-theme-btn="system"
                             class="theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
                             title="Predeterminado del sistema">
-                            <i data-lucide="monitor" class="w-3 h-3 text-purple-500"></i>
-                            <span>Sistema</span>
+                            <i data-lucide="monitor" class="w-3 h-3 text-purple-500 shrink-0"></i>
+                            <span id="themeLabelSystem">Sistema</span>
                         </button>
                     </div>
 
-                    <button onclick="openQrModal()" class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Ver código QR para escanear en persona">
-                        <i data-lucide="qr-code" class="w-3.5 h-3.5 text-purple-500"></i>
+                    <!-- 3. Botón QR -->
+                    <button type="button" onclick="openQrModal()" class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/50 text-slate-200 hover:text-white font-mono text-[10px] sm:text-[11px] flex items-center gap-1.5 transition" title="Ver código QR para escanear en persona">
+                        <i data-lucide="qr-code" class="w-3.5 h-3.5 text-purple-500 shrink-0"></i>
                         <span>QR</span>
                     </button>
 
-                    <button onclick="shareHub()" class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-slate-200 hover:text-white font-mono text-[11px] flex items-center gap-1.5 transition" title="Compartir enlace del Hub">
-                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-cyan-500"></i>
-                        <span class="hidden sm:inline">Compartir</span>
+                    <!-- 4. Botón Compartir -->
+                    <button type="button" onclick="shareHub()" class="hud-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-slate-200 hover:text-white font-mono text-[10px] sm:text-[11px] flex items-center gap-1.5 transition" title="Compartir enlace del Hub">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-cyan-500 shrink-0"></i>
+                        <span id="shareBtnLabel">Compartir</span>
                     </button>
                 </div>
             </div>
@@ -515,12 +582,12 @@
                             <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
                                 <span class="title-gradient">Alan Castro Carpio | LanZ</span>
                             </h1>
-                            <p class="text-xs sm:text-sm text-slate-300 hud-text-sub font-medium leading-relaxed">
+                            <p id="profileRoleText" class="text-xs sm:text-sm text-slate-300 hud-text-sub font-medium leading-relaxed">
                                 Ingeniero en Sistemas Computacionales • <span class="text-cyan-500 font-bold">Cyber Vault</span> & <span class="text-purple-500 font-bold">Cloud AWS</span>
                             </p>
                             <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 hud-text-muted pt-0.5">
                                 <span>🇲🇽</span>
-                                <span>Ciudad de México</span>
+                                <span id="profileLocationText">Ciudad de México</span>
                             </div>
                         </div>
                     </div>
@@ -566,7 +633,7 @@
 
             <!-- Pie de Página del Hub -->
             <footer class="mt-7 pt-4 border-t border-white/10 hud-divider flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left font-mono text-[10px] sm:text-[11px] text-slate-400 hud-text-muted">
-                <span>SELF-HOSTED ON <strong class="text-cyan-500 font-bold">GITHUB PAGES</strong> • ZERO THIRD-PARTY DEPENDENCY</span>
+                <span id="footerHostingText">ALOJO PROPIO EN <strong class="text-cyan-500 font-bold">GITHUB PAGES</strong> • CERO DEPENDENCIA DE TERCEROS</span>
                 <span class="text-slate-500 hud-text-muted">© 2026 Alan Castro Carpio | LanZ</span>
             </footer>
         </div>
@@ -582,7 +649,7 @@
             <div class="space-y-1">
                 <span class="font-mono text-[10px] uppercase tracking-widest text-cyan-500 font-bold">NEURAL LINK QR</span>
                 <h2 class="font-display text-base font-bold hud-text-main text-white">Alan Castro Carpio | LanZ</h2>
-                <p class="text-xs text-slate-400 hud-text-muted">Escanea con cualquier cámara para abrir</p>
+                <p id="qrSubtitleText" class="text-xs text-slate-400 hud-text-muted">Escanea con cualquier cámara para abrir</p>
             </div>
 
             <!-- Selector rápido entre Link Hub y Portafolio -->
@@ -604,18 +671,303 @@
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="downloadQrPng()" class="hud-btn py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-purple-500/25 border border-white/15 hover:border-purple-400/50 font-mono text-[11px] font-bold text-white transition flex items-center justify-center gap-1.5">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-purple-500"></i>
-                    <span>Descargar PNG</span>
+                    <span id="qrDownloadText">Descargar PNG</span>
                 </button>
 
                 <button onclick="copyCurrentQrUrl()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/25 via-purple-500/25 to-rose-500/25 hover:from-cyan-500/35 hover:to-rose-500/35 border border-cyan-400/50 font-mono text-[11px] font-bold hud-text-main text-white transition flex items-center justify-center gap-1.5">
                     <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-500"></i>
-                    <span>Copiar URL</span>
+                    <span id="qrCopyText">Copiar URL</span>
                 </button>
             </div>
         </div>
     </div>
 
     <script>
+        /* ==========================================================================
+           DICCIONARIO BILINGÜE (ESPAÑOL POR DEFECTO / ENGLISH)
+           ========================================================================== */
+        const LANG_STORAGE_KEY = 'lanz_hub_lang';
+        let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'es';
+
+        const I18N = {
+            es: {
+                hudNodesBadge: '10 NODOS ACTIVOS • GITHUB PAGES',
+                langBtnPrefix: 'Idioma:',
+                langCode: 'ES',
+                langDropdownAria: 'Selector de idioma',
+                themeDark: 'Oscuro',
+                themeLight: 'Claro',
+                themeSystem: 'Sistema',
+                shareBtn: 'Compartir',
+                profileRoleHtml: 'Ingeniero en Sistemas Computacionales • <span class="text-cyan-500 font-bold">Cyber Vault</span> & <span class="text-purple-500 font-bold">Cloud AWS</span>',
+                profileLocation: 'Ciudad de México',
+                searchPlaceholder: 'Buscar red o usuario (ej. Discord, AWS, LanZ)...',
+                filterAll: 'Todos (10)',
+                filterPro: 'Profesional',
+                filterSocial: 'Social & Gaming',
+                filterDirect: 'Contacto Directo',
+                noResultsTitle: (q) => `Sin resultados para "${q}"`,
+                noResultsSub: 'Intenta con otro término o selecciona "Todos (10)".',
+                footerHostingHtml: 'ALOJO PROPIO EN <strong class="text-cyan-500 font-bold">GITHUB PAGES</strong> • CERO DEPENDENCIA DE TERCEROS',
+                qrSubtitle: 'Escanea con cualquier cámara para abrir',
+                qrModePortfolio: 'Portafolio',
+                qrDownload: 'Descargar PNG',
+                qrCopy: 'Copiar URL',
+                copyTitlePrefix: 'Copiar',
+                openTitlePrefix: 'Abrir',
+                toastUrlCopied: 'URL copiada al portapapeles',
+                toastQrUrlCopied: 'URL del código QR copiada',
+                toastQrDownloaded: 'Imagen QR descargada en PNG',
+                toastThemeDark: 'Tema Oscuro activado',
+                toastThemeLight: 'Tema Claro Cyber-Contrast activado',
+                toastThemeSystem: (mode) => `Tema del Sistema (${mode === 'dark' ? 'Oscuro' : 'Claro'})`,
+                toastLangChanged: 'Idioma cambiado a Español (ES)',
+                shareText: 'Conecta con Alan Castro Carpio | LanZ en todas sus redes y portafolio oficial.',
+                waMessage: 'https://wa.me/525640028880?text=Hola%20Alan%2C%20vi%20tu%20perfil%20y%20me%20gustar%C3%ADa%20contactarte.',
+                links: {
+                    web: {
+                        title: 'Portafolio & CertVault',
+                        badge: 'WEB OFICIAL',
+                        copyMessage: 'URL de Página Web oficial copiada'
+                    },
+                    whatsapp: {
+                        title: 'WhatsApp',
+                        badge: 'DIRECTO',
+                        copyMessage: 'Número de WhatsApp 56 4002 8880 copiado'
+                    },
+                    instagram: {
+                        title: 'Instagram',
+                        badge: null,
+                        copyMessage: 'Usuario de Instagram @carpio_lanz copiado'
+                    },
+                    linkedin: {
+                        title: 'LinkedIn',
+                        badge: 'PERFIL PRO',
+                        copyMessage: 'Enlace de LinkedIn copiado'
+                    },
+                    x: {
+                        title: 'X (Twitter)',
+                        badge: null,
+                        copyMessage: 'Usuario de X @Carpio_LanZ1604 copiado'
+                    },
+                    tiktok: {
+                        title: 'TikTok',
+                        badge: null,
+                        copyMessage: 'Usuario de TikTok @lanz1604 copiado'
+                    },
+                    discord: {
+                        title: 'Discord',
+                        badge: 'COPIAR ID',
+                        copyMessage: 'Usuario de Discord copiado: lanz_1604'
+                    },
+                    youtube: {
+                        title: 'YouTube',
+                        badge: null,
+                        copyMessage: 'Canal de YouTube @lanz9691 copiado'
+                    },
+                    facebook: {
+                        title: 'Facebook',
+                        badge: null,
+                        copyMessage: 'Perfil de Facebook "Carpio Lanz" copiado'
+                    },
+                    email: {
+                        title: 'Correo Electrónico',
+                        badge: 'GMAIL',
+                        copyMessage: 'Correo alancarpio496@gmail.com copiado'
+                    }
+                }
+            },
+            en: {
+                hudNodesBadge: '10 NODES ACTIVE • GITHUB PAGES',
+                langBtnPrefix: 'Language:',
+                langCode: 'EN',
+                langDropdownAria: 'Language selector',
+                themeDark: 'Dark',
+                themeLight: 'Light',
+                themeSystem: 'System',
+                shareBtn: 'Share',
+                profileRoleHtml: 'Computer Systems Engineer • <span class="text-cyan-500 font-bold">Cyber Vault</span> & <span class="text-purple-500 font-bold">AWS Cloud</span>',
+                profileLocation: 'Mexico City, Mexico',
+                searchPlaceholder: 'Search network or handle (e.g. Discord, AWS, LanZ)...',
+                filterAll: 'All (10)',
+                filterPro: 'Professional',
+                filterSocial: 'Social & Gaming',
+                filterDirect: 'Direct Contact',
+                noResultsTitle: (q) => `No results for "${q}"`,
+                noResultsSub: 'Try another keyword or select "All (10)".',
+                footerHostingHtml: 'SELF-HOSTED ON <strong class="text-cyan-500 font-bold">GITHUB PAGES</strong> • ZERO THIRD-PARTY DEPENDENCY',
+                qrSubtitle: 'Scan with any camera to open',
+                qrModePortfolio: 'Portfolio',
+                qrDownload: 'Download PNG',
+                qrCopy: 'Copy URL',
+                copyTitlePrefix: 'Copy',
+                openTitlePrefix: 'Open',
+                toastUrlCopied: 'URL copied to clipboard',
+                toastQrUrlCopied: 'QR code URL copied',
+                toastQrDownloaded: 'QR image downloaded as PNG',
+                toastThemeDark: 'Dark Theme enabled',
+                toastThemeLight: 'Light Cyber-Contrast Theme enabled',
+                toastThemeSystem: (mode) => `System Theme (${mode === 'dark' ? 'Dark' : 'Light'})`,
+                toastLangChanged: 'Language switched to English (EN)',
+                shareText: 'Connect with Alan Castro Carpio | LanZ across all official networks and portfolio.',
+                waMessage: 'https://wa.me/525640028880?text=Hi%20Alan%2C%20I%20checked%20your%20profile%20and%20would%20like%20to%20get%20in%20touch.',
+                links: {
+                    web: {
+                        title: 'Portfolio & CertVault',
+                        badge: 'OFFICIAL WEB',
+                        copyMessage: 'Official Website URL copied'
+                    },
+                    whatsapp: {
+                        title: 'WhatsApp',
+                        badge: 'DIRECT',
+                        copyMessage: 'WhatsApp number 56 4002 8880 copied'
+                    },
+                    instagram: {
+                        title: 'Instagram',
+                        badge: null,
+                        copyMessage: 'Instagram handle @carpio_lanz copied'
+                    },
+                    linkedin: {
+                        title: 'LinkedIn',
+                        badge: 'PRO PROFILE',
+                        copyMessage: 'LinkedIn profile link copied'
+                    },
+                    x: {
+                        title: 'X (Twitter)',
+                        badge: null,
+                        copyMessage: 'X handle @Carpio_LanZ1604 copied'
+                    },
+                    tiktok: {
+                        title: 'TikTok',
+                        badge: null,
+                        copyMessage: 'TikTok handle @lanz1604 copied'
+                    },
+                    discord: {
+                        title: 'Discord',
+                        badge: 'COPY ID',
+                        copyMessage: 'Discord username copied: lanz_1604'
+                    },
+                    youtube: {
+                        title: 'YouTube',
+                        badge: null,
+                        copyMessage: 'YouTube channel @lanz9691 copied'
+                    },
+                    facebook: {
+                        title: 'Facebook',
+                        badge: null,
+                        copyMessage: 'Facebook profile "Carpio Lanz" copied'
+                    },
+                    email: {
+                        title: 'Email Address',
+                        badge: 'GMAIL',
+                        copyMessage: 'Email alancarpio496@gmail.com copied'
+                    }
+                }
+            }
+        };
+
+        /* ==========================================================================
+           CONTROL DEL MENÚ DESPLEGABLE DE IDIOMAS
+           ========================================================================== */
+        function toggleLangDropdown(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('langDropdownMenu');
+            const btn = document.getElementById('langDropdownBtn');
+            const chevron = document.getElementById('langChevron');
+            const isHidden = menu.classList.contains('hidden');
+
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                if (chevron) chevron.style.transform = 'rotate(180deg)';
+            } else {
+                closeLangDropdown();
+            }
+        }
+
+        function closeLangDropdown() {
+            const menu = document.getElementById('langDropdownMenu');
+            const btn = document.getElementById('langDropdownBtn');
+            const chevron = document.getElementById('langChevron');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+        }
+
+        function updateLangDropdownOptionsUI(lang) {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            document.querySelectorAll('.lang-option').forEach(opt => {
+                const code = opt.getAttribute('data-lang-option');
+                const check = opt.querySelector('.lang-check');
+                const isSelected = code === lang;
+
+                if (isSelected) {
+                    opt.setAttribute('aria-selected', 'true');
+                    opt.className = isLight
+                        ? 'lang-option w-full px-3 py-2 rounded-xl font-mono text-[11px] flex items-center justify-between gap-2 transition text-left bg-gradient-to-r from-sky-500/20 via-purple-500/15 to-rose-500/20 text-slate-900 border border-sky-500/60 font-bold'
+                        : 'lang-option w-full px-3 py-2 rounded-xl font-mono text-[11px] flex items-center justify-between gap-2 transition text-left bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-pink-500/20 text-white border border-cyan-400/50 font-bold';
+                    if (check) check.classList.remove('hidden');
+                } else {
+                    opt.setAttribute('aria-selected', 'false');
+                    opt.className = isLight
+                        ? 'lang-option w-full px-3 py-2 rounded-xl font-mono text-[11px] flex items-center justify-between gap-2 transition text-left text-slate-700 hover:bg-sky-500/10 border border-transparent'
+                        : 'lang-option w-full px-3 py-2 rounded-xl font-mono text-[11px] flex items-center justify-between gap-2 transition text-left text-slate-300 hover:bg-white/10 border border-transparent';
+                    if (check) check.classList.add('hidden');
+                }
+            });
+        }
+
+        function applyLanguage(lang, announce = false) {
+            currentLang = lang === 'en' ? 'en' : 'es';
+            localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+            document.documentElement.setAttribute('lang', currentLang);
+
+            const t = I18N[currentLang];
+
+            document.getElementById('hudNodesBadge').textContent = t.hudNodesBadge;
+            document.getElementById('langBtnLabel').innerHTML = `${t.langBtnPrefix} <strong class="text-cyan-400 font-bold">${t.langCode}</strong>`;
+            document.getElementById('themeLabelDark').textContent = t.themeDark;
+            document.getElementById('themeLabelLight').textContent = t.themeLight;
+            document.getElementById('themeLabelSystem').textContent = t.themeSystem;
+            document.getElementById('shareBtnLabel').textContent = t.shareBtn;
+            document.getElementById('profileRoleText').innerHTML = t.profileRoleHtml;
+            document.getElementById('profileLocationText').textContent = t.profileLocation;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.getElementById('footerHostingText').innerHTML = t.footerHostingHtml;
+            document.getElementById('qrSubtitleText').textContent = t.qrSubtitle;
+            document.getElementById('qrModePortfolio').textContent = t.qrModePortfolio;
+            document.getElementById('qrDownloadText').textContent = t.qrDownload;
+            document.getElementById('qrCopyText').textContent = t.qrCopy;
+
+            // Actualizar textos de los filtros
+            const filterMap = {
+                all: t.filterAll,
+                pro: t.filterPro,
+                social: t.filterSocial,
+                direct: t.filterDirect
+            };
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const key = btn.getAttribute('data-filter');
+                if (filterMap[key]) btn.textContent = filterMap[key];
+            });
+
+            updateLangDropdownOptionsUI(currentLang);
+            renderLinks();
+
+            if (announce) {
+                showToast(t.toastLangChanged);
+            }
+        }
+
+        function selectLanguage(lang) {
+            closeLangDropdown();
+            if (lang !== currentLang) {
+                applyLanguage(lang, true);
+            } else {
+                applyLanguage(lang, false);
+            }
+        }
+
         /* ==========================================================================
            GESTIÓN DE TEMA VISUAL: OSCURO / CLARO / PREDETERMINADO DEL SISTEMA
            ========================================================================== */
@@ -643,6 +995,7 @@
                     btn.className = 'theme-btn px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1 transition hud-text-muted text-slate-400 hover:text-cyan-500 border border-transparent';
                 }
             });
+            updateLangDropdownOptionsUI(currentLang);
         }
 
         function applyTheme(pref, announce = false) {
@@ -653,12 +1006,13 @@
             updateThemeButtonsUI(pref, resolved);
 
             if (announce) {
+                const t = I18N[currentLang];
                 const labels = {
-                    dark: 'Tema Oscuro activado',
-                    light: 'Tema Claro Cyber-Contrast activado',
-                    system: `Tema del Sistema (${resolved === 'dark' ? 'Oscuro' : 'Claro'})`
+                    dark: t.toastThemeDark,
+                    light: t.toastThemeLight,
+                    system: t.toastThemeSystem(resolved)
                 };
-                showToast(labels[pref] || 'Tema actualizado');
+                showToast(labels[pref] || 'Theme updated');
             }
         }
 
@@ -918,12 +1272,9 @@
                 id: 'web',
                 categories: ['pro'],
                 featured: true,
-                title: 'Portafolio & CertVault',
                 subtitle: 'alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio',
-                badge: 'WEB OFICIAL',
                 url: 'https://alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio/',
                 copyText: 'https://alancopilot.github.io/MyProfileWebProfessional-AlanCastroCarpio/',
-                copyMessage: 'URL de Página Web oficial copiada',
                 hoverBorder: 'hover:border-cyan-400',
                 iconStyle: 'icon-web bg-cyan-500/20 text-cyan-400 border-cyan-400/40',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
@@ -932,12 +1283,9 @@
                 id: 'whatsapp',
                 categories: ['pro', 'direct'],
                 featured: false,
-                title: 'WhatsApp',
                 subtitle: '56 4002 8880',
-                badge: 'DIRECTO',
                 url: 'https://wa.me/525640028880?text=Hola%20Alan%2C%20vi%20tu%20perfil%20y%20me%20gustar%C3%ADa%20contactarte.',
                 copyText: '5640028880',
-                copyMessage: 'Número de WhatsApp 56 4002 8880 copiado',
                 hoverBorder: 'hover:border-emerald-400/70 hover:shadow-[0_0_24px_rgba(16,185,129,0.22)]',
                 iconStyle: 'icon-wa bg-emerald-500/15 text-emerald-400 border-emerald-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.923 9.923 0 0 0 4.847 1.26h.004c5.515 0 9.969-4.454 9.969-9.969A9.93 9.93 0 0 0 19.08 4.92 9.903 9.903 0 0 0 12.031 2zm5.815 14.236c-.246.691-1.434 1.322-1.992 1.404-.51.076-1.156.108-1.865-.117-.43-.137-.982-.32-1.69-.626-2.974-1.284-4.916-4.277-5.064-4.474-.148-.197-1.209-1.609-1.209-3.069 0-1.46.765-2.178 1.037-2.474.272-.296.593-.37.791-.37.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.84 2.049.914 2.197.074.148.123.321.025.518-.099.198-.148.321-.296.494-.149.173-.312.386-.445.518-.148.148-.303.309-.13.605.173.296.768 1.267 1.649 2.052 1.133 1.01 2.088 1.323 2.384 1.471.296.148.469.124.642-.074.173-.197.741-.864.938-1.16.198-.296.395-.247.667-.148.272.099 1.728.815 2.025.963.296.148.494.222.568.346.074.123.074.716-.173 1.407z"/></svg>`
@@ -946,12 +1294,9 @@
                 id: 'instagram',
                 categories: ['social'],
                 featured: false,
-                title: 'Instagram',
                 subtitle: '@carpio_lanz',
-                badge: null,
                 url: 'https://www.instagram.com/carpio_lanz/',
                 copyText: '@carpio_lanz',
-                copyMessage: 'Usuario de Instagram @carpio_lanz copiado',
                 hoverBorder: 'hover:border-pink-500/70 hover:shadow-[0_0_24px_rgba(255,42,95,0.22)]',
                 iconStyle: 'icon-ig bg-pink-500/15 text-pink-400 border-pink-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
@@ -960,12 +1305,9 @@
                 id: 'linkedin',
                 categories: ['pro'],
                 featured: false,
-                title: 'LinkedIn',
                 subtitle: 'Alan Castro Carpio',
-                badge: 'PERFIL PRO',
                 url: 'https://www.linkedin.com/in/alan-castro-carpio-15a11a27b',
                 copyText: 'https://www.linkedin.com/in/alan-castro-carpio-15a11a27b',
-                copyMessage: 'Enlace de LinkedIn copiado',
                 hoverBorder: 'hover:border-blue-400/70 hover:shadow-[0_0_24px_rgba(59,130,246,0.22)]',
                 iconStyle: 'icon-li bg-blue-500/15 text-blue-400 border-blue-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`
@@ -974,12 +1316,9 @@
                 id: 'x',
                 categories: ['social'],
                 featured: false,
-                title: 'X (Twitter)',
                 subtitle: '@Carpio_LanZ1604',
-                badge: null,
                 url: 'https://x.com/Carpio_LanZ1604',
                 copyText: '@Carpio_LanZ1604',
-                copyMessage: 'Usuario de X @Carpio_LanZ1604 copiado',
                 hoverBorder: 'hover:border-cyan-400/70 hover:shadow-[0_0_24px_rgba(0,245,212,0.18)]',
                 iconStyle: 'x-icon-box bg-slate-500/20 text-white border-white/25',
                 iconSvg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
@@ -988,12 +1327,9 @@
                 id: 'tiktok',
                 categories: ['social'],
                 featured: false,
-                title: 'TikTok',
                 subtitle: '@lanz1604',
-                badge: null,
                 url: 'https://www.tiktok.com/@lanz1604',
                 copyText: '@lanz1604',
-                copyMessage: 'Usuario de TikTok @lanz1604 copiado',
                 hoverBorder: 'hover:border-rose-500/70 hover:shadow-[0_0_24px_rgba(255,42,95,0.22)]',
                 iconStyle: 'icon-tt bg-rose-500/15 text-rose-400 border-rose-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
@@ -1003,12 +1339,9 @@
                 categories: ['social', 'direct'],
                 featured: false,
                 isDiscord: true,
-                title: 'Discord',
                 subtitle: 'lanz_1604',
-                badge: 'COPIAR ID',
                 url: 'https://discord.com/app',
                 copyText: 'lanz_1604',
-                copyMessage: 'Usuario de Discord copiado: lanz_1604',
                 hoverBorder: 'hover:border-purple-400/70 hover:shadow-[0_0_24px_rgba(155,93,229,0.24)]',
                 iconStyle: 'icon-dc bg-purple-500/15 text-purple-400 border-purple-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`
@@ -1017,12 +1350,9 @@
                 id: 'youtube',
                 categories: ['social'],
                 featured: false,
-                title: 'YouTube',
                 subtitle: '@lanz9691',
-                badge: null,
                 url: 'https://www.youtube.com/@lanz9691',
                 copyText: '@lanz9691',
-                copyMessage: 'Canal de YouTube @lanz9691 copiado',
                 hoverBorder: 'hover:border-red-500/70 hover:shadow-[0_0_24px_rgba(239,68,68,0.24)]',
                 iconStyle: 'icon-yt bg-red-500/15 text-red-400 border-red-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
@@ -1031,12 +1361,9 @@
                 id: 'facebook',
                 categories: ['social'],
                 featured: false,
-                title: 'Facebook',
                 subtitle: 'Carpio Lanz',
-                badge: null,
                 url: 'https://www.facebook.com/search/top?q=Carpio%20Lanz',
                 copyText: 'Carpio Lanz',
-                copyMessage: 'Perfil de Facebook "Carpio Lanz" copiado',
                 hoverBorder: 'hover:border-blue-500/70 hover:shadow-[0_0_24px_rgba(59,130,246,0.22)]',
                 iconStyle: 'icon-fb bg-blue-600/20 text-blue-400 border-blue-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>`
@@ -1045,12 +1372,9 @@
                 id: 'email',
                 categories: ['pro', 'direct'],
                 featured: false,
-                title: 'Correo Electrónico',
                 subtitle: 'alancarpio496@gmail.com',
-                badge: 'GMAIL',
                 url: 'mailto:alancarpio496@gmail.com',
                 copyText: 'alancarpio496@gmail.com',
-                copyMessage: 'Correo alancarpio496@gmail.com copiado',
                 hoverBorder: 'hover:border-rose-400/70 hover:shadow-[0_0_24px_rgba(255,42,95,0.22)]',
                 iconStyle: 'icon-mail bg-rose-500/15 text-rose-400 border-rose-400/35',
                 iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
@@ -1074,21 +1398,23 @@
         function renderLinks() {
             const grid = document.getElementById('linksGrid');
             const query = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const t = I18N[currentLang];
 
             const filtered = neuralLinks.filter(item => {
+                const localized = t.links[item.id];
                 const matchesCat = activeFilter === 'all' || item.categories.includes(activeFilter);
                 const matchesQuery = !query ||
-                    item.title.toLowerCase().includes(query) ||
+                    localized.title.toLowerCase().includes(query) ||
                     item.subtitle.toLowerCase().includes(query) ||
-                    (item.badge && item.badge.toLowerCase().includes(query));
+                    (localized.badge && localized.badge.toLowerCase().includes(query));
                 return matchesCat && matchesQuery;
             });
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="md:col-span-2 rounded-2xl p-8 bg-white/[0.02] border border-white/10 text-center space-y-1.5">
-                        <p class="text-sm font-semibold hud-text-main text-slate-200">Sin resultados para "${query}"</p>
-                        <p class="font-mono text-xs text-slate-400 hud-text-muted">Intenta con otro término o selecciona "Todos (10)".</p>
+                        <p class="text-sm font-semibold hud-text-main text-slate-200">${t.noResultsTitle(query)}</p>
+                        <p class="font-mono text-xs text-slate-400 hud-text-muted">${t.noResultsSub}</p>
                     </div>
                 `;
                 if (window._syncNeonScrollbar) window._syncNeonScrollbar();
@@ -1096,17 +1422,19 @@
             }
 
             grid.innerHTML = filtered.map(item => {
+                const localized = t.links[item.id];
+                const targetUrl = item.id === 'whatsapp' ? t.waMessage : item.url;
                 const wrapperClass = item.featured
                     ? 'md:col-span-2 featured-card link-card rounded-2xl p-4 sm:p-4.5 flex items-center justify-between gap-3 group'
                     : `link-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 group ${item.hoverBorder}`;
 
                 const clickAttr = item.isDiscord
-                    ? `onclick="handleDiscordClick(event, '${item.url}')"`
+                    ? `onclick="handleDiscordClick(event, '${targetUrl}')"`
                     : '';
 
                 return `
                     <div class="${wrapperClass}" onmousemove="applyCardTilt(event, this)" onmouseleave="resetCardTilt(this)">
-                        <a href="${item.url}"
+                        <a href="${targetUrl}"
                            target="_blank"
                            rel="noopener noreferrer"
                            ${clickAttr}
@@ -1118,11 +1446,11 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-sm sm:text-[15px] hud-text-main text-white group-hover:text-cyan-500 transition truncate">
-                                        ${item.title}
+                                        ${localized.title}
                                     </span>
-                                    ${item.badge ? `
+                                    ${localized.badge ? `
                                         <span class="hud-badge px-2 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-wider bg-white/10 text-cyan-300 border border-cyan-400/30 shrink-0">
-                                            ${item.badge}
+                                            ${localized.badge}
                                         </span>
                                     ` : ''}
                                 </div>
@@ -1133,20 +1461,20 @@
                         </a>
 
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="copyValue('${item.copyText}', '${item.copyMessage}')"
+                            <button onclick="copyValue('${item.copyText}', '${localized.copyMessage}')"
                                     class="hud-btn w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/15 border border-white/10 text-slate-400 hover:text-cyan-500 flex items-center justify-center transition"
-                                    title="Copiar ${item.title}">
+                                    title="${t.copyTitlePrefix} ${localized.title}">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                                 </svg>
                             </button>
 
-                            <a href="${item.url}"
+                            <a href="${targetUrl}"
                                target="_blank"
                                rel="noopener noreferrer"
                                ${clickAttr}
                                class="hud-btn w-8 h-8 rounded-lg bg-white/[0.04] group-hover:bg-cyan-500/20 border border-white/10 group-hover:border-cyan-400/40 text-slate-300 group-hover:text-cyan-500 flex items-center justify-center transition"
-                               aria-label="Abrir ${item.title}">
+                               aria-label="${t.openTitlePrefix} ${localized.title}">
                                 <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
                                 </svg>
@@ -1187,7 +1515,7 @@
            ========================================================================== */
         function handleDiscordClick(e, url) {
             e.preventDefault();
-            copyValue('lanz_1604', 'Usuario de Discord copiado: lanz_1604');
+            copyValue('lanz_1604', I18N[currentLang].links.discord.copyMessage);
             setTimeout(() => {
                 window.open(url, '_blank', 'noopener,noreferrer');
             }, 450);
@@ -1204,19 +1532,20 @@
         }
 
         function copyCurrentUrl() {
-            copyValue(getActiveQrUrl(), 'URL copiada al portapapeles');
+            copyValue(getActiveQrUrl(), I18N[currentLang].toastUrlCopied);
         }
 
         function copyCurrentQrUrl() {
-            copyValue(getActiveQrUrl(), 'URL del código QR copiada');
+            copyValue(getActiveQrUrl(), I18N[currentLang].toastQrUrlCopied);
         }
 
         function shareHub() {
             const url = getHubCanonicalUrl();
+            const t = I18N[currentLang];
             if (navigator.share) {
                 navigator.share({
                     title: 'Alan Castro Carpio | LanZ — Neural Link Hub',
-                    text: 'Conecta con Alan Castro Carpio | LanZ en todas sus redes y portafolio oficial.',
+                    text: t.shareText,
                     url: url
                 }).catch(() => {});
             } else {
@@ -1565,7 +1894,7 @@
                 : 'QR-LinkHub-AlanCastroCarpio.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
-            showToast('Imagen QR descargada en PNG');
+            showToast(I18N[currentLang].toastQrDownloaded);
         }
 
         function openQrModal() {
@@ -1587,14 +1916,26 @@
         document.getElementById('qrModal').addEventListener('click', (e) => {
             if (e.target.id === 'qrModal') closeQrModal();
         });
+
+        /* Cerrar desplegable de idiomas al hacer clic fuera o presionar Escape */
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('langDropdownWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeLangDropdown();
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeQrModal();
+            if (e.key === 'Escape') {
+                closeLangDropdown();
+                closeQrModal();
+            }
         });
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedPref = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
             applyTheme(savedPref, false);
-            renderLinks();
+            applyLanguage(currentLang, false);
             if (window.lucide) {
                 window.lucide.createIcons();
             }
